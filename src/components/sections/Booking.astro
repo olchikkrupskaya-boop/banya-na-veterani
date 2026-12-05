@@ -109,6 +109,13 @@ export type BookingFormConfig = typeof config;
         />
       </div>
 
+      {/* Anti-spam honeypot: hidden from people and screen readers, filled in by most bots
+          (the server then silently drops the request). */}
+      <div class="visually-hidden" aria-hidden="true">
+        <label for="booking-website">Не заповнюйте це поле</label>
+        <input id="booking-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
       <div class="booking__actions">
         <Button type="submit" variant="dark" class="booking__submit" data-submit block>
           <span data-submit-label>{bookingForm.submit}</span>
@@ -248,7 +255,9 @@ export type BookingFormConfig = typeof config;
 
       setSubmitting(true);
       try {
-        await submitBooking(data);
+        await submitBooking(data, {
+          honeypot: (form.elements.namedItem('website') as HTMLInputElement | null)?.value,
+        });
         form.reset();
         setMinDate();
         attempted = false;

@@ -5,6 +5,7 @@
  * «безкоштовно» (bath caps), and one unified address for contacts and footer.
  */
 import type { ImageMetadata } from 'astro';
+import { facts, openingHours } from './rules';
 
 import heroSauna from '../assets/images/hero-sauna.png';
 import birchBroom from '../assets/images/birch-broom.png';
@@ -60,16 +61,9 @@ export interface SessionStep {
   text: string;
 }
 
-/* ---------- Key numbers (edit here; texts below are built from them) ---------- */
+/* ---------- Key numbers and opening hours: see ./rules.ts (shared with the server) ---------- */
 
-export const facts = {
-  /** Price of one hour, UAH */
-  hourlyRate: 800,
-  /** Minimum booking, hours (keep the «3 години» / «від 3 годин» texts below in sync) */
-  minHours: 3,
-  /** House capacity; also the upper limit of the booking form's guest field */
-  maxGuests: 6,
-} as const;
+export { facts };
 
 /* ---------- Section anchors ---------- */
 
@@ -242,10 +236,10 @@ export const contacts = {
   title: 'Контакти',
   hours: {
     label: 'Час роботи',
-    display: '10:00 - 23:00',
+    display: `${openingHours.opens} - ${openingHours.closes}`,
     /** 24h HH:MM, used by structured data and the form's time limits */
-    opens: '10:00',
-    closes: '23:00',
+    opens: openingHours.opens,
+    closes: openingHours.closes,
   },
   address: {
     label: 'Адреса',

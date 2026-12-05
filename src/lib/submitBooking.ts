@@ -1,28 +1,27 @@
 import type { BookingRequest } from './bookingValidation';
 
+/** Server endpoint: netlify/functions/booking.mts (forwards the request to Telegram). */
+const ENDPOINT = '/api/booking';
+
 /**
  * Sends a booking request. This is the ONLY place the form talks to the outside world.
+ * Resolves when the server accepted the request; throws on any failure (network, timeout,
+ * validation, Telegram delivery), and the form then shows the error with the phone number.
  *
- * ┌──────────────────────────────────────────────────────────────────────────────┐
- * │ MOCK IMPLEMENTATION — there is no backend yet.                                │
- * │ Replace the body of this function with a real integration, for example:      │
- * │   • an email service (Formspree, EmailJS, Resend via a serverless function),  │
- * │   • a Telegram bot (via your own serverless endpoint: never put the bot      │
- * │     token in client code),                                                   │
- * │   • your own API.                                                             │
- * │ Contract for callers: resolve when the request was accepted, throw (reject)   │
- * │ on any failure. The form handles both states.                                │
- * └──────────────────────────────────────────────────────────────────────────────┘
+ * `honeypot` is the value of the hidden anti-spam field (empty for real visitors).
  */
-export async function submitBooking(data: BookingRequest): Promise<void> {
-  // --- MOCK START ---
-  await new Promise((resolve) => setTimeout(resolve, 900));
+export async function submitBooking(
+  data: BookingRequest,
+  { honeypot = '' }: { honeypot?: string } = {},
+): Promise<void> {
+  const response = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...data, website: honeypot }),
+    signal: AbortSignal.timeout(15_000),
+  });
 
-  // Add ?mock-booking-error to the page URL to preview the error state.
-  if (new URLSearchParams(window.location.search).has('mock-booking-error')) {
-    throw new Error('Mock booking failure');
+  if (!response.ok) {
+    throw new Error(`Booking request failed with status ${response.status}`);
   }
-
-  console.info('[submitBooking:mock] request accepted', data);
-  // --- MOCK END ---
 }

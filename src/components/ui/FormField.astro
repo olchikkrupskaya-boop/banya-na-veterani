@@ -1,0 +1,102 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/**
+ * Labelled input with an error slot, as in the Figma booking form:
+ * white label, white 46px input with 8px radius, dark text.
+ * The error message element is always rendered (empty until needed) and linked
+ * through aria-describedby; the form script fills it and sets aria-invalid.
+ */
+type Props = Omit<HTMLAttributes<'input'>, 'id' | 'name'> & {
+  id: string;
+  name: string;
+  label: string;
+  class?: string;
+};
+
+const { id, name, label, class: className, required, ...inputAttrs } = Astro.props;
+const errorId = `${id}-error`;
+---
+
+<div class:list={['field', className]} data-field={name}>
+  <label class="field__label" for={id}>{label}</label>
+  <input
+    class="field__input"
+    id={id}
+    name={name}
+    required={required}
+    aria-required={required ? 'true' : undefined}
+    aria-describedby={errorId}
+    {...inputAttrs}
+  />
+  <p class="field__error" id={errorId} data-error-for={name}></p>
+</div>
+
+<style>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .field__label {
+    color: var(--color-white);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .field__input {
+    width: 100%;
+    min-height: 2.875rem; /* 46 */
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    background-color: var(--color-white);
+    color: var(--color-dark-gray);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.875rem; /* 30 */
+    appearance: none;
+  }
+
+  /* Figma shows the placeholder at 50% opacity; 70% keeps it readable (≈4.5:1). */
+  .field__input::placeholder {
+    color: var(--color-dark-gray);
+    opacity: 0.7;
+  }
+
+  /* Native date/time pickers: keep the empty value's hint text in the same tone */
+  .field__input::-webkit-datetime-edit {
+    color: var(--color-dark-gray);
+  }
+
+  .field__input:focus-visible {
+    outline: 3px solid var(--color-white);
+    outline-offset: 2px;
+    border-color: var(--color-dark-gray);
+  }
+
+  /* Invalid: thick dark border + message (shape and text, not colour alone) */
+  .field__input[aria-invalid='true'] {
+    border-color: var(--color-dark-gray);
+    box-shadow: 0 0 0 2px var(--color-cream);
+  }
+
+  .field__error {
+    color: var(--color-cream);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-caption);
+  }
+
+  .field__error:empty {
+    display: none;
+  }
+
+  /* Visual warning sign; the alt-text form keeps screen readers from announcing it */
+  .field__error:not(:empty)::before {
+    content: '⚠ ';
+    content: '⚠ ' / '';
+  }
+</style>

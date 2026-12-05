@@ -1,0 +1,315 @@
+/**
+ * Site content — the one place to edit texts, prices, highlights, benefits, steps and images.
+ * All copy is taken verbatim from the Figma design (file QCP5LJBy0sFjCRRoNsY20t),
+ * except owner-approved corrections: «можна», «суглобами», «аромаолії», «Завітайте»,
+ * «безкоштовно» (bath caps), and one unified address for contacts and footer.
+ */
+import type { ImageMetadata } from 'astro';
+
+import heroSauna from '../assets/images/hero-sauna.png';
+import birchBroom from '../assets/images/birch-broom.png';
+import overviewLounge from '../assets/images/overview-lounge.png';
+import benefitBucket from '../assets/images/benefit-bucket.png';
+import benefitPool from '../assets/images/benefit-pool.png';
+import benefitBbq from '../assets/images/benefit-bbq.png';
+import galleryMassage from '../assets/images/gallery-massage.png';
+import galleryPool from '../assets/images/gallery-pool.png';
+import pricingBucket from '../assets/images/pricing-bucket.png';
+import contactsMap from '../assets/images/contacts-map.png';
+import bookingLeaves from '../assets/images/booking-leaves.png';
+
+/* ---------- Types ---------- */
+
+export interface Photo {
+  src: ImageMetadata;
+  /** Ukrainian alt text. Empty string = decorative image. */
+  alt: string;
+}
+
+export interface NavItem {
+  label: string;
+  /** In-page anchor, must match a section id below. */
+  href: `#${string}`;
+}
+
+export type HighlightIcon = 'gift' | 'wallet' | 'users' | 'fire';
+
+export interface Highlight {
+  icon: HighlightIcon;
+  /** Lines as broken in the design. */
+  lines: string[];
+}
+
+export interface Benefit {
+  title: string;
+  text: string;
+  image: Photo;
+}
+
+export interface PriceRow {
+  service: string;
+  price: string;
+  /** Highlighted (green) row in the design: the steaming services. */
+  featured?: boolean;
+}
+
+export interface SessionStep {
+  title: string;
+  /** Secondary detail shown after the title, e.g. duration. */
+  meta: string;
+  text: string;
+}
+
+/* ---------- Key numbers (edit here; texts below are built from them) ---------- */
+
+export const facts = {
+  /** Price of one hour, UAH */
+  hourlyRate: 800,
+  /** Minimum booking, hours (keep the «3 години» / «від 3 годин» texts below in sync) */
+  minHours: 3,
+  /** House capacity; also the upper limit of the booking form's guest field */
+  maxGuests: 6,
+} as const;
+
+/* ---------- Section anchors ---------- */
+
+export const sectionIds = {
+  sauna: 'sauna',
+  sessions: 'sessions',
+  prices: 'prices',
+  contacts: 'contacts',
+  booking: 'booking',
+} as const;
+
+/* ---------- Business ---------- */
+
+export const business = {
+  name: 'Банька на Ветерані',
+  logoText: 'банька',
+  /** Used in contacts and footer (one source, so they never disagree). */
+  organization: 'СОГ “Ветеран”',
+  streetAddress: 'масив 1, лінія 6, ділянка 9',
+  phone: {
+    display: '+380 93 82 93 748',
+    /** E.164, used for tel: links */
+    tel: '+380938293748',
+  },
+} as const;
+
+/* ---------- Navigation ---------- */
+
+export const nav: NavItem[] = [
+  { label: 'Баня', href: `#${sectionIds.sauna}` },
+  { label: 'Паріння', href: `#${sectionIds.sessions}` },
+  { label: 'Ціни', href: `#${sectionIds.prices}` },
+  { label: 'Контакти', href: `#${sectionIds.contacts}` },
+];
+
+export const ctaLabels = {
+  book: 'Забронювати',
+  call: 'Подзвонити',
+} as const;
+
+/* ---------- 01 · Hero ---------- */
+
+export const hero = {
+  eyebrow: 'Місце, де вміють парити по-справжньому',
+  title: 'Банька на Ветерані',
+  subtitle: 'Запрошуємо відпочити, підбадьоритись та оздоровитись',
+  /** Background photo sits behind the text card, so it is decorative. */
+  background: { src: heroSauna, alt: '' } satisfies Photo,
+  /** Decorative birch broom overlapping into the next section (desktop only). */
+  decoration: { src: birchBroom, alt: '' } satisfies Photo,
+  highlights: [
+    { icon: 'gift', lines: ['10 хвилин розпарки', 'в подарунок'] },
+    { icon: 'wallet', lines: [`${facts.hourlyRate} грн/год`] },
+    { icon: 'users', lines: [`до ${facts.maxGuests} гостей`] },
+    { icon: 'fire', lines: ['Парильня', 'на дровах'] },
+  ] satisfies Highlight[],
+};
+
+/* ---------- 02 · Sauna overview ---------- */
+
+export const overview = {
+  eyebrow: 'Тепло по-сімейному',
+  title: 'Баня на дровах',
+  features: [`${facts.hourlyRate} ₴/год`, 'від 3 годин', `до ${facts.maxGuests} людей`],
+  /** Lines as broken in the design. */
+  description: [
+    'Невеличкий заміський будинок із традиційною парильнею на дровах',
+    '- місце для спокійної релаксації у своєму колі.',
+  ],
+  amenitiesLabel: 'У зоні відпочинку є все необхідне:',
+  amenities:
+    'Стіл на 6 персон, телевізор, мікрохвильовка, посуд, раковина, душ, туалет. На другому поверсі можна зручно перевдягнутись.',
+  photo: {
+    src: overviewLounge,
+    alt: 'Зона відпочинку в будинку: дерев’яний стіл із лавами, обшиті деревом стіни та вікно',
+  } satisfies Photo,
+  /** Illustrations repeat the card titles, so they are decorative. */
+  benefits: [
+    {
+      title: 'Відро-водоспад',
+      text: 'для контрастного обливання, розташовано в будинку',
+      image: { src: benefitBucket, alt: '' },
+    },
+    {
+      title: 'Холодний басейн',
+      text: 'для загартовування, розташовано на вулиці',
+      image: { src: benefitPool, alt: '' },
+    },
+    {
+      title: 'BBQ-зона',
+      text: 'тут ви зможете приготувати частування на власний смак',
+      image: { src: benefitBbq, alt: '' },
+    },
+  ] satisfies Benefit[],
+};
+
+/* ---------- 03 · Sessions & gallery ---------- */
+
+export const sessions = {
+  eyebrow: 'Класичне банне паріння з віниками та ароматами',
+  title: 'Паріння',
+  options: ['в 1 захід', 'в 2 заходи', 'в 3 заходи'],
+  paragraphs: [
+    'Майстер запарює дубові чи березові віники й починає з легких рухів, орієнтуючись на ваше самопочуття. При бажанні під час процедури використовуються аромаолії.',
+    'Тіло поступово прогрівається, дихання сповільнюється, м\'язи розслабляються.',
+  ],
+  steps: [
+    { title: 'Прогрів', meta: '(10 хвилин)', text: 'Готуємо тіло' },
+    { title: 'Паріння', meta: '(10 хвилин)', text: 'Активна робота з мʼязами і суглобами' },
+    {
+      title: 'Контраст',
+      meta: '(басейн / відро водоспад / душ)',
+      text: 'Холод швидко звужує судини, активує і загартовує тіло',
+    },
+    { title: 'Відпочинок', meta: '(15-20 хвилин)', text: 'Час на відновлення' },
+  ] satisfies SessionStep[],
+  gallery: [
+    {
+      src: heroSauna,
+      alt: 'Парильня з дерев’яними полицями, кам’янкою в металевій сітці та дубовим віником',
+    },
+    { src: galleryMassage, alt: 'Майстер парить гостя дубовими віниками на полиці парильні' },
+    { src: galleryPool, alt: 'Холодний басейн із блакитною мозаїкою на подвір’ї серед зелені' },
+  ] satisfies Photo[],
+};
+
+/* ---------- 04 · Pricing & booking terms ---------- */
+
+/** Shown in the price summary card and above the booking form. */
+export const leadTimeNote = 'Запис за 3-4 години (час на прогрів печі)';
+
+export const pricing = {
+  eyebrow: 'Вартість без сюрпризів',
+  title: 'Ціни та умови бронювання:',
+  summary: {
+    label: 'Мінімальне замовлення',
+    duration: '3 години',
+    total: `${facts.hourlyRate * facts.minHours} ₴`,
+    capacity: `Будиночок вміщує до ${facts.maxGuests} гостей`,
+  },
+  offer: {
+    conditionPrefix: 'При замовленні ',
+    conditionEmphasis: '4-ої години',
+    title: '10 хв розпарки ',
+    titleAccent: 'в подарунок',
+  },
+  table: {
+    /** Screen-reader caption (not visible in the design) */
+    caption: 'Додаткові послуги та їх вартість',
+    headers: ['Додатково', 'Вартість'] as const,
+    rows: [
+      { service: 'Вартість 1 години', price: `${facts.hourlyRate} ₴` },
+      { service: 'Паріння в 1 захід', price: '600 ₴', featured: true },
+      { service: 'Паріння в 2 заходи', price: '800 ₴', featured: true },
+      { service: 'Паріння в 3 заходи', price: '1000 ₴', featured: true },
+      { service: 'Дубовий віник', price: '200 ₴' },
+      { service: 'Банні шапочки', price: 'безкоштовно' },
+      { service: 'Парковка', price: 'є' },
+      { service: 'Чай в асортименті', price: 'безкоштовно' },
+    ] satisfies PriceRow[],
+  },
+  /** Decorative bucket illustration beside the cards (tablet and desktop). */
+  decoration: { src: pricingBucket, alt: '' } satisfies Photo,
+};
+
+/* ---------- 05 · Contacts ---------- */
+
+export const contacts = {
+  eyebrow: 'Завітайте до нас',
+  title: 'Контакти',
+  hours: {
+    label: 'Час роботи',
+    display: '10:00 - 23:00',
+    /** 24h HH:MM, used by structured data and the form's time limits */
+    opens: '10:00',
+    closes: '23:00',
+  },
+  address: {
+    label: 'Адреса',
+    display: `${business.organization}, ${business.streetAddress}`,
+  },
+  phoneLabel: 'Телефон',
+  map: {
+    image: contactsMap,
+    /** The image is a link; alt text describes where it goes. */
+    alt: 'Карта з розташуванням бані. Відкрити адресу в Google Картах',
+    /** Google Maps place link (owner-provided). To embed a live map instead, see Contacts.astro. */
+    href: 'https://maps.app.goo.gl/Jo59YTYnTFa1d8HPA',
+  },
+};
+
+/* ---------- 06 · Booking form ---------- */
+
+export const bookingForm = {
+  eyebrow: 'Запит на бронювання',
+  title: 'Забронюйте зручний час вже зараз',
+  note: leadTimeNote,
+  submit: 'Надіслати запит',
+  submitting: 'Надсилаємо…',
+  confirmation: 'Ми передзвонимо для підтвердження',
+  background: { src: bookingLeaves, alt: '' } satisfies Photo,
+  fields: {
+    name: { label: 'Ваше імʼя', placeholder: 'Імʼя' },
+    phone: { label: 'Телефон', placeholder: '+380 __ ___ __ __' },
+    date: { label: 'Дата', placeholder: 'дд.мм.рррр' },
+    time: { label: 'Бажаний час', placeholder: '--:--' },
+    guests: { label: 'Кількість гостей (не обовʼязково)', placeholder: '' },
+  },
+  /** Validation and status texts (not in Figma; written for the form behaviour). */
+  messages: {
+    nameRequired: 'Вкажіть ваше імʼя',
+    nameTooShort: 'Імʼя має містити щонайменше 2 літери',
+    phoneRequired: 'Вкажіть номер телефону',
+    phoneInvalid: 'Вкажіть номер у форматі +380 XX XXX XX XX',
+    dateRequired: 'Оберіть дату',
+    dateInPast: 'Дата не може бути в минулому',
+    timeRequired: 'Оберіть бажаний час',
+    timeOutsideHours: `Ми працюємо з ${contacts.hours.opens} до ${contacts.hours.closes}`,
+    guestsRange: `Кількість гостей — від 1 до ${facts.maxGuests}`,
+    success: 'Дякуємо! Запит надіслано. Ми передзвонимо для підтвердження.',
+    error: 'Не вдалося надіслати запит. Спробуйте ще раз або зателефонуйте нам:',
+  },
+};
+
+/* ---------- Footer ---------- */
+
+export const footer = {
+  locationName: 'Лазня',
+  organization: business.organization,
+  address: business.streetAddress,
+};
+
+/* ---------- SEO ---------- */
+
+export const seo = {
+  /** <title> and og:title: business name + the hero eyebrow (Figma copy). */
+  title: `${business.name} — ${hero.eyebrow.charAt(0).toLowerCase()}${hero.eyebrow.slice(1)}`,
+  /** Built from on-page phrases (hero subtitle, overview, highlights), ~150 characters. */
+  description: `${hero.subtitle}. ${overview.title}: ${overview.features.join(', ')}. ${contacts.address.display}.`,
+  /** Social preview image (cropped to 1200×630 at build time). */
+  shareImage: { src: heroSauna, alt: hero.title } satisfies Photo,
+  locale: 'uk_UA',
+} as const;

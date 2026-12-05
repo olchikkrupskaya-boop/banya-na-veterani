@@ -1,0 +1,59 @@
+---
+import LeafIcon from '../assets/icons/logo-leaf.svg';
+import { business } from '../data/site';
+
+/** Figma "logo": white leaf vector above the uppercase word "банька" (kept as live text). */
+interface Props {
+  href?: string;
+}
+
+const { href = '#top' } = Astro.props;
+---
+
+<a class="logo" href={href} aria-label={`${business.name} — на початок сторінки`}>
+  <span class="logo__mark" aria-hidden="true">
+    <LeafIcon class="logo__leaf" />
+  </span>
+  <span class="logo__text" aria-hidden="true">{business.logoText}</span>
+</a>
+
+<style>
+  .logo {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 61px;
+    height: 45px;
+    color: var(--color-white);
+    text-decoration: none;
+  }
+
+  /* Leaf box from Figma: 43.27 × 27.25 at (7.24, 0); the vector inside is rotated. */
+  .logo__mark {
+    position: absolute;
+    top: 0;
+    left: 7.24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43.27px;
+    height: 27.25px;
+  }
+
+  .logo__leaf {
+    flex: none;
+    transform: rotate(-74.35deg) skewX(0.63deg);
+  }
+
+  .logo__text {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.15;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+</style>

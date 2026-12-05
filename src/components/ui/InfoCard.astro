@@ -1,0 +1,35 @@
+---
+import type { HTMLTag, Polymorphic } from 'astro/types';
+
+/**
+ * Translucent grey "glass" card from the pricing section (Booking Summary, Offer Card):
+ * grey_block @20%, 20px radius, soft shadow, background blur.
+ */
+type Props<Tag extends HTMLTag = 'div'> = Polymorphic<{ as: Tag }>;
+
+const { as: Tag = 'div', class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={['info-card', className]} {...rest}>
+  <slot />
+</Tag>
+
+<style>
+  .info-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-7) var(--space-5);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-grey-block-20);
+    box-shadow: var(--shadow-card);
+    color: var(--color-dark-gray);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  @media (min-width: 1200px) {
+    .info-card {
+      padding: var(--space-7);
+    }
+  }
+</style>

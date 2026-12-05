@@ -1,0 +1,191 @@
+---
+import { Image } from 'astro:assets';
+import SectionHeading from '../ui/SectionHeading.astro';
+import PinIcon from '../../assets/icons/map-pin.svg';
+import { business, contacts, sectionIds } from '../../data/site';
+---
+
+<section class="contacts" id={sectionIds.contacts} aria-labelledby="contacts-title">
+  <div class="contacts__inner">
+    <div class="contacts__info">
+      <SectionHeading id="contacts-title" eyebrow={contacts.eyebrow} title={contacts.title} />
+
+      <address class="contacts__details">
+        <dl>
+          <div>
+            <dt>{contacts.hours.label}</dt>
+            <dd>{contacts.hours.display}</dd>
+          </div>
+          <div>
+            <dt>{contacts.address.label}</dt>
+            <dd>{contacts.address.display}</dd>
+          </div>
+          <div>
+            <dt>{contacts.phoneLabel}</dt>
+            <dd><a href={`tel:${business.phone.tel}`}>{business.phone.display}</a></dd>
+          </div>
+        </dl>
+      </address>
+    </div>
+
+    {/* The image is drawn at ~140% of the frame width (crop), hence the sizes values.
+        Static map image linking to Google Maps. To embed a live map later, replace this
+        <a> with an <iframe> of the same size (the .contacts__map wrapper keeps the ratio). */}
+    <a
+      class="contacts__map"
+      href={contacts.map.href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Image
+        class="contacts__map-image"
+        src={contacts.map.image}
+        alt={contacts.map.alt}
+        widths={[560, 900, 1300, 1600]}
+        sizes="(min-width: 1200px) 908px, (min-width: 768px) 80vw, 140vw"
+        loading="lazy"
+        decoding="async"
+      />
+      <PinIcon class="contacts__pin" aria-hidden="true" />
+      <span class="visually-hidden"> (відкриється в новій вкладці)</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .contacts {
+    /* Positioned and later in the DOM than the (isolated) pricing section, so its background
+       covers the bucket decoration; no z-index, so the booking leaves can rise over that
+       background while the content below stays on top (both as in Figma). */
+    position: relative;
+    margin-top: var(--section-space);
+    background-color: var(--color-bg-muted);
+    color: var(--color-dark-gray);
+  }
+
+  .contacts__inner {
+    position: relative;
+    z-index: var(--z-content);
+    display: grid;
+    gap: var(--space-7);
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding: var(--space-9) var(--page-gutter);
+  }
+
+  .contacts__info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem; /* 18 */
+  }
+
+  .contacts__details {
+    font-style: normal;
+  }
+
+  .contacts__details dl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .contacts__details dl > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  dt {
+    font-size: var(--text-menu);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-menu);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  dd a {
+    /* 44px tap target without changing the line height */
+    display: inline-block;
+    padding-block: 0.6875rem;
+    margin-block: -0.6875rem;
+    text-decoration: none;
+  }
+
+  dd a:hover {
+    text-decoration: underline;
+  }
+
+  /* Map: Figma crops the map image (139.68% wide, shifted left 18.28%) inside a 650×426 frame */
+  .contacts__map {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 650 / 426;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-map);
+  }
+
+  .contacts__map-image {
+    position: absolute;
+    top: -0.11%;
+    left: -18.28%;
+    width: 139.68%;
+    max-width: none;
+    height: auto;
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  .contacts__map:hover .contacts__map-image {
+    transform: scale(1.02);
+  }
+
+  /* Pin position and size are proportional to the map frame, as in Figma */
+  .contacts__pin {
+    position: absolute;
+    top: 63.05%;
+    left: 30.37%;
+    width: 10.37%;
+    height: auto;
+    pointer-events: none;
+  }
+
+  /* ---- Tablet ---- */
+  @media (min-width: 768px) {
+    .contacts__inner {
+      grid-template-columns: minmax(0, 270fr) minmax(0, 464fr);
+      align-items: start;
+      gap: var(--space-5);
+      padding-block: 3.25rem var(--space-11); /* 52 / 64 */
+    }
+
+    .contacts__map {
+      margin-top: var(--space-1);
+    }
+  }
+
+  /* ---- Desktop ---- */
+  @media (min-width: 1200px) {
+    .contacts__inner {
+      grid-template-columns: minmax(0, 670fr) minmax(0, 650fr);
+      gap: 0;
+      padding-block: 3.25rem 5.125rem; /* 52 / 82 */
+    }
+
+    .contacts__info {
+      gap: 2.5rem; /* 40 */
+      padding-inline-start: 7rem; /* inset 112px, as in section 03 */
+    }
+
+    .contacts__details dl {
+      gap: var(--space-6);
+    }
+
+    .contacts__map {
+      margin-top: 3.1875rem; /* 51 */
+    }
+  }
+</style>

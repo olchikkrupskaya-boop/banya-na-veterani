@@ -1,0 +1,312 @@
+---
+import Logo from '../Logo.astro';
+import Button from '../ui/Button.astro';
+import PhoneIcon from '../../assets/icons/phone-calling.svg';
+import { business, ctaLabels, nav, sectionIds } from '../../data/site';
+
+/**
+ * Header over the hero photo.
+ * ≥ 834px: logo, nav, phone and booking button in one row (as in both Figma frames).
+ * < 834px: logo + menu button; nav, phone and booking button move into a disclosure panel.
+ * Without JavaScript the panel simply stays open below the bar.
+ */
+---
+
+<header class="site-header" data-site-header>
+  <div class="site-header__bar">
+    <Logo />
+
+    <button
+      class="site-header__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      data-menu-toggle
+      hidden
+    >
+      <span class="visually-hidden" data-menu-label>Відкрити меню</span>
+      <span class="site-header__burger" aria-hidden="true"></span>
+    </button>
+
+    <div class="site-header__menu" id="site-menu" data-menu>
+      <nav class="site-header__nav" aria-label="Основна навігація">
+        <ul role="list">
+          {
+            nav.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="site-header__actions">
+        <a class="site-header__phone" href={`tel:${business.phone.tel}`}>
+          <PhoneIcon aria-hidden="true" />
+          <span>{business.phone.display}</span>
+        </a>
+        <Button href={`#${sectionIds.booking}`} data-book fixed>{ctaLabels.book}</Button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const MOBILE_QUERY = window.matchMedia('(max-width: 833.98px)');
+
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = header?.querySelector<HTMLElement>('[data-menu]');
+  const label = header?.querySelector<HTMLElement>('[data-menu-label]');
+
+  if (header && toggle && menu && label) {
+    // JS is available: enable the collapsible menu.
+    header.dataset.menuEnhanced = '';
+    toggle.hidden = false;
+
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+    const setOpen = (open: boolean, { returnFocus = false } = {}) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Закрити меню' : 'Відкрити меню';
+      header.toggleAttribute('data-menu-open', open);
+      if (open) {
+        menu.querySelector<HTMLElement>('a, button')?.focus();
+      } else if (returnFocus) {
+        toggle.focus();
+      }
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    // Close after choosing a link (the browser then scrolls to the target).
+    menu.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a') && MOBILE_QUERY.matches) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) setOpen(false, { returnFocus: true });
+    });
+
+    // Close when focus or a click leaves the header.
+    document.addEventListener('click', (event) => {
+      if (isOpen() && !header.contains(event.target as Node)) setOpen(false);
+    });
+    header.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (isOpen() && next && !header.contains(next)) setOpen(false);
+    });
+
+    // Reset when the viewport grows to the full-nav layout.
+    MOBILE_QUERY.addEventListener('change', (event) => {
+      if (!event.matches) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: var(--z-header);
+    color: var(--color-white);
+    background-color: var(--color-green-20);
+    /* Not in Figma: a light blur keeps the white nav text readable on any photo crop. */
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    max-width: var(--page-max);
+    min-height: var(--header-height);
+    margin-inline: auto;
+    padding: var(--space-4) var(--page-gutter);
+  }
+
+  .site-header__menu {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .site-header__nav ul {
+    display: flex;
+    align-items: center;
+    gap: 1.0625rem; /* 17 (tablet) */
+  }
+
+  .site-header__nav a,
+  .site-header__phone {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem; /* touch target */
+    font-size: var(--text-menu);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-menu);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-header__nav a:hover,
+  .site-header__phone:hover {
+    text-decoration: underline;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .site-header__phone {
+    gap: 5px;
+  }
+
+  .site-header__phone :global(svg) {
+    flex: none;
+  }
+
+  /* ---- Full nav (tablet frame and up) ---- */
+  @media (min-width: 834px) {
+    .site-header__bar {
+      justify-content: flex-start;
+      gap: var(--space-7);
+    }
+
+    .site-header__menu {
+      gap: var(--space-7);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .site-header__bar,
+    .site-header__menu {
+      gap: var(--space-9); /* logo ↔ nav 48 */
+    }
+
+    .site-header__nav ul,
+    .site-header__actions {
+      gap: var(--space-7); /* 32 */
+    }
+  }
+
+  /* ---- Collapsed menu (< 834px) ---- */
+  @media (max-width: 833.98px) {
+    .site-header__bar {
+      flex-wrap: wrap;
+    }
+
+    .site-header__menu {
+      flex-basis: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-4);
+      padding-block: var(--space-2) var(--space-4);
+    }
+
+    .site-header__nav ul {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .site-header__nav a,
+    .site-header__phone {
+      width: 100%;
+      font-size: var(--text-body);
+    }
+
+    .site-header__actions {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    /* Enhanced: hide the panel until the menu button opens it */
+    [data-menu-enhanced] .site-header__menu {
+      display: none;
+    }
+
+    [data-menu-enhanced][data-menu-open] {
+      background-color: var(--color-dark-gray);
+    }
+
+    [data-menu-enhanced][data-menu-open] .site-header__menu {
+      display: flex;
+    }
+  }
+
+  .site-header__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: inherit;
+  }
+
+  .site-header__toggle[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 834px) {
+    .site-header__toggle {
+      display: none;
+    }
+  }
+
+  /* Three-line icon that turns into a cross when open */
+  .site-header__burger,
+  .site-header__burger::before,
+  .site-header__burger::after {
+    display: block;
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 1px;
+    background-color: currentColor;
+    transition:
+      transform var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard);
+  }
+
+  .site-header__burger {
+    position: relative;
+  }
+
+  .site-header__burger::before,
+  .site-header__burger::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  .site-header__burger::before {
+    transform: translateY(-7px);
+  }
+
+  .site-header__burger::after {
+    transform: translateY(7px);
+  }
+
+  [aria-expanded='true'] .site-header__burger {
+    background-color: transparent;
+  }
+
+  [aria-expanded='true'] .site-header__burger::before {
+    transform: rotate(45deg);
+  }
+
+  [aria-expanded='true'] .site-header__burger::after {
+    transform: rotate(-45deg);
+  }
+</style>

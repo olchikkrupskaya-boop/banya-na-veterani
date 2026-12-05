@@ -1,0 +1,221 @@
+---
+import { Image } from 'astro:assets';
+import SectionHeading from '../ui/SectionHeading.astro';
+import InfoCard from '../ui/InfoCard.astro';
+import Button from '../ui/Button.astro';
+import PriceTable from '../PriceTable.astro';
+import ClockIcon from '../../assets/icons/clock-circle.svg';
+import { ctaLabels, leadTimeNote, pricing, sectionIds } from '../../data/site';
+
+const { summary, offer, table } = pricing;
+---
+
+<section class="pricing" id={sectionIds.prices} aria-labelledby="pricing-title">
+  <SectionHeading id="pricing-title" eyebrow={pricing.eyebrow} title={pricing.title} />
+
+  <div class="pricing__layout">
+    <div class="pricing__cards">
+      <Image
+        class="pricing__bucket"
+        src={pricing.decoration.src}
+        alt={pricing.decoration.alt}
+        widths={[480, 720, 1360]}
+        sizes="(min-width: 1200px) 680px, 460px"
+        loading="lazy"
+        decoding="async"
+      />
+
+      <InfoCard class="pricing__summary">
+        <p>{summary.label}</p>
+        <p class="pricing__duration">{summary.duration}</p>
+        <p class="pricing__total">{summary.total}</p>
+        <p class="pricing__capacity">{summary.capacity}</p>
+        <div class="pricing__actions">
+          <Button href={`#${sectionIds.booking}`} data-book fixed>{ctaLabels.book}</Button>
+          <p class="pricing__note">
+            <ClockIcon class="pricing__note-icon" aria-hidden="true" />
+            <span>{leadTimeNote}</span>
+          </p>
+        </div>
+      </InfoCard>
+
+      <InfoCard class="pricing__offer">
+        <p>{offer.conditionPrefix}<strong>{offer.conditionEmphasis}</strong></p>
+        <p class="pricing__offer-title">
+          {offer.title}<span class="pricing__accent">{offer.titleAccent}</span>
+        </p>
+      </InfoCard>
+    </div>
+
+    <div class="pricing__table">
+      <PriceTable caption={table.caption} headers={table.headers} rows={table.rows} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .pricing {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding: var(--section-space) var(--page-gutter) 0;
+    color: var(--color-dark-gray);
+  }
+
+  .pricing__layout {
+    display: grid;
+    gap: var(--space-7);
+    margin-top: var(--space-6);
+  }
+
+  .pricing__cards {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .pricing__bucket {
+    display: none;
+  }
+
+  .pricing__summary {
+    gap: 0.5625rem; /* 9 */
+  }
+
+  .pricing__duration {
+    margin-top: var(--space-1);
+    font-size: var(--text-h4);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-h4);
+  }
+
+  .pricing__total {
+    font-size: var(--text-h2);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-h2);
+    white-space: nowrap;
+  }
+
+  .pricing__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6875rem; /* 11 */
+    margin-top: var(--space-6);
+  }
+
+  .pricing__note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .pricing__note-icon {
+    flex: none;
+  }
+
+  .pricing__offer {
+    gap: var(--space-3);
+  }
+
+  .pricing__offer strong {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .pricing__offer-title {
+    font-size: var(--text-h4);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-h4);
+  }
+
+  /* Own line, as in both frames. Darker green so the large text reaches ≥ 3:1 (Figma: green) */
+  .pricing__accent {
+    display: block;
+    color: var(--color-green-strong);
+  }
+
+  .pricing__table {
+    overflow-x: auto;
+  }
+
+  /* ---- Tablet ---- */
+  @media (min-width: 768px) {
+    .pricing {
+      padding-top: calc(var(--section-space) + var(--space-10)); /* heading 56px into the frame */
+      padding-bottom: 5rem; /* room for the bucket's splash (frame ends 82px below the cards) */
+    }
+
+    .pricing__layout {
+      grid-template-columns: minmax(0, 270fr) minmax(0, 463fr);
+      align-items: start;
+      gap: var(--space-5);
+      margin-top: var(--space-6);
+    }
+
+    /* Decorative bucket peeks out from behind the glass cards */
+    .pricing__bucket {
+      position: absolute;
+      z-index: -1;
+      top: 10.6875rem; /* 171 */
+      left: -15.9375rem; /* -255 */
+      display: block;
+      width: 28.8rem; /* 461 */
+      max-width: none;
+      height: auto;
+      pointer-events: none;
+    }
+
+  }
+
+  /* ---- Desktop ---- */
+  @media (min-width: 1200px) {
+    .pricing {
+      padding-top: calc(var(--section-space) + var(--space-6)); /* heading 24px into the frame */
+      padding-bottom: 9.5rem; /* frame ends 152px below the cards */
+      padding-inline-end: calc(var(--page-gutter) + 3.5rem); /* table ends 116px from the edge */
+    }
+
+    .pricing__layout {
+      grid-template-columns: minmax(0, 1fr) 19.6875rem minmax(0, 33.625rem); /* … | 315 | 538 */
+      gap: var(--space-5);
+      margin-top: var(--space-11);
+    }
+
+    .pricing__cards {
+      grid-column: 2;
+      gap: var(--space-5);
+    }
+
+    .pricing__table {
+      grid-column: 3;
+    }
+
+    .pricing__summary {
+      gap: var(--space-5);
+    }
+
+    .pricing__duration {
+      margin-top: var(--space-1);
+    }
+
+    .pricing__capacity {
+      margin-top: var(--space-1);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .pricing__actions {
+      gap: var(--space-3);
+      margin-top: var(--space-3);
+    }
+
+
+    .pricing__bucket {
+      top: 2.375rem; /* 38 */
+      left: -34.4375rem; /* -551 */
+      width: 42.4375rem; /* 679 */
+    }
+  }
+</style>

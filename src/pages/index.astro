@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import Hero from '../components/sections/Hero.astro';
+import Overview from '../components/sections/Overview.astro';
+import Sessions from '../components/sections/Sessions.astro';
+import Pricing from '../components/sections/Pricing.astro';
+import Contacts from '../components/sections/Contacts.astro';
+import Booking from '../components/sections/Booking.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import { business, contacts, seo } from '../data/site';
+
+/* LocalBusiness structured data: only facts shown on the page (name, address, phone,
+   hours, map link). Hours are daily (confirmed by the owner). */
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: business.name,
+  telephone: business.phone.tel,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: contacts.address.display,
+  },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ],
+    opens: contacts.hours.opens,
+    closes: contacts.hours.closes,
+  },
+  hasMap: contacts.map.href,
+  ...(Astro.site ? { url: Astro.site.href } : {}),
+};
+---
+
+<BaseLayout
+  title={seo.title}
+  description={seo.description}
+  siteName={business.name}
+  shareImage={seo.shareImage}
+  locale={seo.locale}
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}
+  />
+  <div id="top" class="page">
+    <SiteHeader />
+    <main id="main">
+      <Hero />
+      <Overview />
+      <Sessions />
+      <Pricing />
+      <Contacts />
+      <Booking />
+    </main>
+    <SiteFooter />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    position: relative;
+  }
+</style>

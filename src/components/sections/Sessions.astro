@@ -1,0 +1,175 @@
+---
+import { Picture } from 'astro:assets';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Chip from '../ui/Chip.astro';
+import TimelineStep from '../TimelineStep.astro';
+import { sectionIds, sessions } from '../../data/site';
+---
+
+<section class="sessions" id={sectionIds.sessions} aria-labelledby="sessions-title">
+  <div class="sessions__inner">
+    <div class="sessions__intro">
+      <SectionHeading id="sessions-title" eyebrow={sessions.eyebrow} title={sessions.title} />
+
+      <div class="sessions__body">
+        <ul role="list" class="sessions__options" aria-label="Варіанти паріння">
+          {sessions.options.map((option) => <Chip as="li" variant="menu">{option}</Chip>)}
+        </ul>
+        <div class="sessions__text">
+          {sessions.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </div>
+    </div>
+
+    <ol class="sessions__steps" aria-label="Етапи паріння">
+      {sessions.steps.map((step) => <TimelineStep {...step} />)}
+    </ol>
+
+    <ul role="list" class="sessions__gallery" aria-label="Фотографії">
+      {
+        sessions.gallery.map((photo) => (
+          <li>
+            <Picture
+              class="sessions__photo"
+              src={photo.src}
+              alt={photo.alt}
+              formats={['avif']}
+              fallbackFormat="webp"
+              widths={[360, 540, 860]}
+              sizes="(min-width: 768px) 30vw, 100vw"
+              loading="lazy"
+              decoding="async"
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .sessions {
+    margin-top: var(--section-space);
+    background-color: var(--color-bg-muted);
+    color: var(--color-dark-gray);
+  }
+
+  .sessions__inner {
+    display: grid;
+    gap: var(--space-9);
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding: var(--space-9) var(--page-gutter);
+  }
+
+  .sessions__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6875rem; /* 11 */
+  }
+
+  .sessions__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6875rem;
+  }
+
+  .sessions__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  /* Blank line between paragraphs, as in Figma */
+  .sessions__text p + p {
+    margin-top: 1.4em;
+  }
+
+  .sessions__steps {
+    --step-gap: var(--space-7);
+    display: flex;
+    flex-direction: column;
+    gap: var(--step-gap);
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .sessions__gallery {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .sessions__photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 427 / 360;
+    object-fit: cover;
+    border-radius: var(--radius-media);
+  }
+
+  /* Figma: only the first gallery photo casts a shadow */
+  .sessions__gallery li:first-child .sessions__photo {
+    box-shadow: var(--shadow-card);
+  }
+
+  /* ---- Tablet: text | steps, gallery in 3 columns ---- */
+  @media (min-width: 768px) {
+    .sessions__inner {
+      grid-template-columns: minmax(0, 367fr) minmax(0, 367fr);
+      column-gap: var(--space-5);
+      row-gap: 2.75rem; /* 44 */
+      padding-block: 1.625rem var(--space-7); /* 26 / 29 */
+    }
+
+    .sessions__steps {
+      --step-gap: 1.625rem; /* 26 */
+      padding-top: 4.125rem; /* steps start next to the title (Figma 92 − 26) */
+    }
+
+    .sessions__gallery {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sessions__photo {
+      aspect-ratio: 248.67 / 218;
+    }
+  }
+
+  /* ---- Desktop ---- */
+  @media (min-width: 1200px) {
+    .sessions__inner {
+      grid-template-columns: minmax(0, 650fr) minmax(0, 459fr);
+      column-gap: var(--space-5);
+      row-gap: 3.75rem; /* 60 */
+      padding: var(--space-11) var(--page-gutter);
+    }
+
+    .sessions__intro {
+      gap: var(--space-1);
+      padding-inline-start: 7rem; /* text block is inset 112px from the gutter */
+    }
+
+    .sessions__body {
+      gap: 1.75rem; /* 28 */
+    }
+
+    .sessions__options {
+      gap: var(--space-3);
+    }
+
+    .sessions__steps {
+      --step-gap: var(--space-6); /* 24 */
+      padding-top: 0.8125rem; /* 13 */
+    }
+
+    .sessions__gallery {
+      gap: var(--space-5);
+    }
+
+    .sessions__photo {
+      aspect-ratio: 427 / 360;
+    }
+  }
+</style>

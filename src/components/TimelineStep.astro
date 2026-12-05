@@ -1,0 +1,78 @@
+---
+import type { SessionStep } from '../data/site';
+
+/**
+ * One step of the numbered session timeline. Renders an <li>; the number comes from the
+ * parent <ol> (CSS counter), so screen readers announce the list position natively.
+ */
+type Props = SessionStep;
+
+const { title, meta, text } = Astro.props;
+---
+
+<li class="step">
+  <span class="step__marker" aria-hidden="true"></span>
+  <div class="step__body">
+    <p class="step__title">
+      <span class="step__name">{title}</span>
+      {' '}<span class="step__meta">{meta}</span>
+    </p>
+    <p class="step__text">{text}</p>
+  </div>
+</li>
+
+<style>
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: var(--space-3);
+    counter-increment: step;
+    color: var(--color-dark-gray);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  /* Connector line to the next step (Figma: 1px green) */
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(2.25rem + (1.4em - 2.25rem) / 2);
+    bottom: calc(-1 * var(--step-gap, var(--space-6)));
+    left: calc(1.125rem - 0.5px);
+    width: 1px;
+    background-color: var(--color-green);
+  }
+
+  /* 36px green circle; vertically centred on the first text line */
+  .step__marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-top: calc((1.4em - 2.25rem) / 2);
+    border-radius: 50%;
+    background-color: var(--color-green-strong);
+    box-shadow: var(--shadow-chip);
+    color: var(--color-white);
+  }
+
+  .step__marker::before {
+    content: counter(step);
+  }
+
+  .step__title {
+    text-transform: uppercase;
+  }
+
+  /* Figma renders the detail in lowercase grey; dark gray is used for contrast (AA) */
+  .step__meta {
+    color: var(--color-dark-gray);
+    text-transform: none;
+  }
+
+  .step__text {
+    margin-top: var(--space-1);
+  }
+</style>

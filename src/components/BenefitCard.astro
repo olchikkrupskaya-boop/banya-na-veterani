@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import type { Benefit } from '../data/site';
+
+/** Small illustration, script title (h3) and caption. Renders an <li>. */
+type Props = Benefit;
+
+const { title, text, image } = Astro.props;
+---
+
+<li class="benefit">
+  <Image
+    class="benefit__image"
+    src={image.src}
+    alt={image.alt}
+    widths={[118, 236]}
+    sizes="118px"
+    loading="lazy"
+    decoding="async"
+  />
+  <h3 class="benefit__title">{title}</h3>
+  <p class="benefit__text">{text}</p>
+</li>
+
+<style>
+  .benefit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: center;
+    color: var(--color-dark-gray);
+  }
+
+  .benefit__image {
+    width: 102px;
+    aspect-ratio: 3 / 2;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .benefit__title {
+    font-family: var(--font-display);
+    font-size: var(--text-h5);
+    line-height: var(--leading-h5);
+  }
+
+  .benefit__text {
+    max-width: 15rem;
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  @media (min-width: 1200px) {
+    .benefit {
+      gap: var(--space-3);
+    }
+
+    .benefit__image {
+      width: 118px;
+    }
+
+    /* title → text gap is 8px; image → details 12px */
+    .benefit__text {
+      margin-top: calc(var(--space-2) - var(--space-3));
+      max-width: 176px;
+    }
+  }
+</style>

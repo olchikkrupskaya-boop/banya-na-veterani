@@ -1,0 +1,48 @@
+---
+import type { HTMLTag, Polymorphic } from 'astro/types';
+
+/**
+ * Figma "Feature" / "Session Option" pill: green @20% background, 20px radius, small shadow.
+ * - `caption`: Gilroy Regular 14 / 1.4 (sauna features)
+ * - `menu`:    Gilroy Medium 14 on desktop (session options); the tablet frame uses caption style
+ */
+type Props<Tag extends HTMLTag = 'span'> = Polymorphic<{ as: Tag }> & {
+  variant?: 'caption' | 'menu';
+};
+
+const { as: Tag = 'span', variant = 'caption', class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={['chip', `chip--${variant}`, className]} {...rest}>
+  <slot />
+</Tag>
+
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    /* Tablet: 5px / 11px; desktop: 4px / 16px */
+    padding: 0.3125rem 0.6875rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-green-20);
+    box-shadow: var(--shadow-chip);
+    color: var(--color-dark-gray);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--leading-caption);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 1200px) {
+    .chip {
+      padding: var(--space-1) var(--space-4);
+    }
+
+    .chip--menu {
+      font-weight: var(--font-weight-medium);
+      line-height: var(--leading-menu);
+      /* keep the 24px pill height of the desktop frame */
+      padding-block: 0.3125rem;
+    }
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+import type { PriceRow } from '../data/site';
+
+/**
+ * Service / price table. A real <table>: column headers, row headers, hidden caption.
+ * Featured rows (steaming services) get a green tint AND a solid accent bar, so the
+ * highlight is not conveyed by colour alone; their names also say «Паріння».
+ */
+interface Props {
+  caption: string;
+  headers: readonly [string, string];
+  rows: PriceRow[];
+}
+
+const { caption, headers, rows } = Astro.props;
+---
+
+<table class="price-table">
+  <caption class="visually-hidden">{caption}</caption>
+  <thead>
+    <tr>
+      <th scope="col">{headers[0]}</th>
+      <th scope="col">{headers[1]}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr class:list={{ 'is-featured': row.featured }}>
+          <th scope="row">{row.service}</th>
+          <td>{row.price}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  .price-table {
+    width: 100%;
+    table-layout: fixed;
+    color: var(--color-dark-gray);
+    text-align: start;
+  }
+
+  th,
+  td {
+    padding: var(--space-5) var(--space-4);
+    font-weight: var(--font-weight-regular);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  /* Price column: 140px text + 64px right padding in both frames */
+  th:last-child,
+  td:last-child {
+    width: 8.75rem;
+    padding-inline-end: var(--space-4);
+  }
+
+  thead th {
+    background-color: var(--color-grey-block-20);
+    font-family: var(--font-display);
+    font-size: var(--text-h5);
+    line-height: var(--leading-h5);
+  }
+
+  tbody th,
+  tbody td {
+    border-bottom: 0.5px solid var(--color-grey-block);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  tbody tr.is-featured > * {
+    background-color: var(--color-green-20);
+  }
+
+  /* Non-colour cue for featured rows: a solid bar on the row's leading edge */
+  tbody tr.is-featured > th {
+    box-shadow: inset 4px 0 0 var(--color-green-strong);
+  }
+
+  @media (min-width: 768px) {
+    th:first-child,
+    td:first-child {
+      padding-inline-start: var(--space-11);
+    }
+
+    th:last-child,
+    td:last-child {
+      width: 12.75rem;
+      padding-inline-end: var(--space-11);
+    }
+  }
+</style>

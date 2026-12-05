@@ -1,0 +1,164 @@
+/*
+ * Design tokens — the single source for colours, type, spacing and effects.
+ * Values come from the Figma variables (get_variable_defs) of file QCP5LJBy0sFjCRRoNsY20t.
+ * Components must use these variables, never raw hex values.
+ *
+ * Breakpoints (CSS variables cannot be used inside @media, so they are documented here
+ * and written literally in media queries):
+ *   mobile   < 768px
+ *   tablet   768px – 1199px   (Figma tablet frame: 834px)
+ *   desktop  ≥ 1200px         (Figma desktop frame: 1440px)
+ *   nav      full header nav at ≥ 834px, burger menu below 834px
+ */
+
+:root {
+  /* ---- Colours (Figma variables) ---- */
+  --color-white: #ffffff;
+  --color-green: #a3b446;
+  --color-dark-gray: #47483a;
+  --color-grey-block: #abad9c;
+  --color-light-green-bg: #f6f5ef;
+  /* Hero title fill in Figma (#FCE9B2). Not a Figma variable, used only for the H1. */
+  --color-cream: #fce9b2;
+  /* Accessible green for surfaces that carry white text (buttons, step numbers) and focus
+     rings. Same hue as --color-green, darkened to reach 4.6:1 with white (WCAG AA).
+     Not in Figma: the Figma green gives only 2.3:1. */
+  --color-green-strong: #697d0b;
+
+  /* Translucent variants used in Figma (transperent_green = green @ 20%) */
+  --color-green-20: rgb(163 180 70 / 0.2);
+  --color-grey-block-20: rgb(171 173 156 / 0.2);
+  /* Hairline dividers (Figma: 0.5px strokes at 50% opacity) */
+  --color-divider-green: rgb(163 180 70 / 0.5);
+  --color-divider-grey: rgb(171 173 156 / 0.5);
+  /* Photo scrim behind hero text (not in Figma; added for text contrast on the photo) */
+  --color-scrim: rgb(0 0 0 / 0.28);
+
+  /* Semantic aliases */
+  --color-text: var(--color-dark-gray);
+  --color-text-inverse: var(--color-white);
+  --color-bg: var(--color-white);
+  --color-bg-muted: var(--color-light-green-bg);
+  --color-accent: var(--color-green);
+  --color-focus: var(--color-green-strong);
+
+  /* ---- Font families ---- */
+  /* Gilroy (commercial) is used once licensed files are self-hosted as --font-gilroy
+     (see astro.config.mjs). Until then Manrope, a free geometric sans with Cyrillic,
+     stands in. Both are loaded by Astro's Fonts API. */
+  --font-sans: var(--font-gilroy, var(--font-manrope, 'Manrope')), 'Segoe UI', system-ui,
+    -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  /* --font-script is set by Astro's Fonts API (Bad Script, cyrillic + latin). */
+  --font-display: var(--font-script, 'Bad Script'), cursive;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  /* ---- Type scale ----
+   * Desktop values = Figma desktop styles, tablet values = Figma "… tablet" styles.
+   * Mobile sizes are derived (no mobile frame). Sizes that change are fluid between the
+   * tablet (834) and desktop (1440) frames; mobile overrides are at the bottom of this file.
+   */
+  /* h1 — Gilroy Bold, uppercase. 56 @834 → 64 @1440 */
+  --text-h1: clamp(3.5rem, 2.8125rem + 1.32vw, 4rem);
+  --leading-h1: 1;
+  /* h2 — Gilroy Bold (price, booking title). 50/56 @834 → 60/60 @1440 */
+  --text-h2: clamp(3.125rem, 2.265rem + 1.65vw, 3.75rem);
+  --leading-h2: 1.12;
+  /* h3 — section titles, Gilroy Regular, uppercase. 40 @834 → 48 @1440, line-height 62/48 */
+  --text-h3: clamp(2.5rem, 1.8125rem + 1.32vw, 3rem);
+  --leading-h3: 1.3;
+  /* h4 — Gilroy Medium 32; line-height 36px on tablet, 30px on desktop */
+  --text-h4: 2rem;
+  --leading-h4: 1.125;
+  /* h5 — Bad Script eyebrows. 20/25 @834 → 24/24 @1440 */
+  --text-h5: clamp(1.25rem, 0.906rem + 0.66vw, 1.5rem);
+  --leading-h5: 1.25;
+  /* p — Gilroy Regular 16 / 1.4 */
+  --text-body: 1rem;
+  --leading-body: 1.4;
+  /* caption — Gilroy Regular 14 / 1.4 */
+  --text-caption: 0.875rem;
+  --leading-caption: 1.4;
+  /* menu — Gilroy Medium 14 / 100% */
+  --text-menu: 0.875rem;
+  --leading-menu: 1;
+  /* button — Gilroy Bold 16 / 100%, uppercase */
+  --text-button: 1rem;
+  --leading-button: 1;
+
+  /* ---- Spacing (Figma uses a 4px grid) ---- */
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-7: 2rem; /* 32 */
+  --space-8: 2.25rem; /* 36 */
+  --space-9: 3rem; /* 48 */
+  --space-10: 3.5rem; /* 56 */
+  --space-11: 4rem; /* 64 */
+
+  /* Page side gutter: 40 @834 → 60 @1440 (≈24 on 375px mobile) */
+  --page-gutter: clamp(1rem, 0.78rem + 3.3vw, 3.75rem);
+  /* Desktop frame width; content never grows wider than this */
+  --page-max: 90rem; /* 1440 */
+  /* Vertical gap between section frames: 56 @834 → 110 @1440 (48 minimum on mobile) */
+  --section-space: clamp(3rem, -1.15rem + 8.91vw, 6.875rem);
+
+  /* ---- Radii ---- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 20px;
+  --radius-pill: 20px;
+  /* Photos: 16px in the tablet frame, 20px on desktop */
+  --radius-media: 16px;
+
+  /* ---- Effects (Figma drop shadows) ---- */
+  --shadow-button: 2px 4px 2.4px rgb(0 0 0 / 0.15);
+  --shadow-chip: 2px 2px 3px rgb(0 0 0 / 0.15);
+  --shadow-card: 4px 4px 4.8px rgb(0 0 0 / 0.15);
+  --shadow-map: 2px 4px 4.8px rgb(0 0 0 / 0.15);
+
+  /* ---- Motion ---- */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- Layering ---- */
+  --z-decor: 0;
+  --z-content: 1;
+  --z-header: 50;
+  --z-menu: 60;
+
+  /* Header height (78px in both frames); the header overlays the hero */
+  --header-height: 4.875rem;
+  /* Small breathing room above anchor targets */
+  --scroll-offset: var(--space-4);
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --radius-media: var(--radius-lg);
+    --leading-h2: 1;
+    --leading-h4: 0.94;
+  }
+}
+
+/* Mobile type: derived from the tablet styles, scaled to fit ~360–430px screens. */
+@media (max-width: 767.98px) {
+  :root {
+    /* 36 @375 → 56 @834 */
+    --text-h1: clamp(2.25rem, 1.2rem + 4.5vw, 3.5rem);
+    /* 30 @375 → 40 @834 */
+    --text-h3: clamp(1.875rem, 1.36rem + 2.18vw, 2.5rem);
+    --leading-h3: 1.2;
+    --text-h5: 1.25rem;
+    /* 36 @375 → 50 @834 */
+    --text-h2: clamp(2.25rem, 1.54rem + 3.05vw, 3.125rem);
+    /* 28 @375 */
+    --text-h4: clamp(1.75rem, 1.5rem + 1vw, 2rem);
+  }
+}

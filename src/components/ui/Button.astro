@@ -1,0 +1,117 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/**
+ * Figma "button": green (primary) or dark_gray (dark), uppercase Gilroy Bold 16,
+ * 8px radius, soft drop shadow. Renders <a> when `href` is set, otherwise <button>.
+ */
+type Variant = 'primary' | 'dark';
+
+type BaseProps = {
+  variant?: Variant;
+  /** Stretch to the parent's width (form submit on mobile). */
+  block?: boolean;
+  /** Standard 166 × 44 size on every screen (header, hero, pricing and booking form). */
+  fixed?: boolean;
+};
+
+type Props = BaseProps &
+  ((HTMLAttributes<'a'> & { href: string }) | (HTMLAttributes<'button'> & { href?: never }));
+
+const { variant = 'primary', block = false, fixed = false, class: className, ...rest } = Astro.props;
+const classes = ['btn', `btn--${variant}`, { 'btn--block': block, 'btn--fixed': fixed }, className];
+const isLink = 'href' in rest && rest.href !== undefined;
+// Default to type="button" so a Button never submits a form by accident.
+const { type: buttonType = 'button', ...buttonRest } = rest as HTMLAttributes<'button'>;
+---
+
+{
+  isLink ? (
+    <a class:list={classes} {...(rest as HTMLAttributes<'a'>)}>
+      <slot />
+    </a>
+  ) : (
+    <button class:list={classes} type={buttonType} {...buttonRest}>
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    /* Tablet frame: 44px min height, 18px side padding; desktop: 24px side padding */
+    min-height: 2.75rem;
+    padding: var(--space-3) 1.125rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-button);
+    color: var(--color-white);
+    font-family: var(--font-sans);
+    font-size: var(--text-button);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-button);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      filter var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+  }
+
+  @media (min-width: 1200px) {
+    .btn {
+      padding-inline: var(--space-6);
+    }
+  }
+
+  /* Darker than the Figma green so white text meets WCAG AA (see tokens.css) */
+  .btn--primary {
+    background-color: var(--color-green-strong);
+  }
+
+  .btn--dark {
+    background-color: var(--color-dark-gray);
+  }
+
+  .btn--block {
+    width: 100%;
+  }
+
+  /* Owner's standard: 166 × 44 at every width. Narrow side padding so the longest label
+     («Надіслати запит», ~150px) still fits on one line. */
+  .btn--fixed {
+    flex: none;
+    width: 10.375rem; /* 166 */
+    height: 2.75rem; /* 44 */
+    min-height: 0;
+    padding: 0 var(--space-1);
+  }
+
+  .btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn:focus-visible {
+    outline: 3px solid var(--color-white);
+    outline-offset: 2px;
+    box-shadow:
+      0 0 0 5px var(--color-dark-gray),
+      var(--shadow-button);
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
+    filter: none;
+    transform: none;
+  }
+</style>

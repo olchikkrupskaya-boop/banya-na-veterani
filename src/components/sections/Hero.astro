@@ -1,0 +1,320 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import HighlightItem from '../HighlightItem.astro';
+import { business, ctaLabels, hero, sectionIds } from '../../data/site';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <Picture
+    class="hero__bg"
+    src={hero.background.src}
+    alt={hero.background.alt}
+    formats={['avif']}
+    fallbackFormat="webp"
+    widths={[640, 960, 1440, 1920]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    pictureAttributes={{ class: 'hero__picture' }}
+  />
+
+  <div class="hero__inner">
+    <div class="hero__card">
+      <div class="hero__top">
+        <p class="hero__eyebrow">{hero.eyebrow}</p>
+        <div class="hero__heading">
+          <h1 class="hero__title" id="hero-title">{hero.title}</h1>
+          <p class="hero__subtitle">{hero.subtitle}</p>
+        </div>
+      </div>
+
+      <div class="hero__bottom">
+        <div class="hero__actions">
+          <Button href={`#${sectionIds.booking}`} data-book fixed>{ctaLabels.book}</Button>
+          <Button href={`tel:${business.phone.tel}`} variant="dark" fixed>
+            {ctaLabels.call}
+          </Button>
+        </div>
+
+        <ul role="list" class="hero__highlights">
+          {hero.highlights.map((item) => <HighlightItem {...item} />)}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <Image
+    class="hero__broom"
+    src={hero.decoration.src}
+    alt={hero.decoration.alt}
+    widths={[420, 640, 1000]}
+    sizes="35vw"
+    loading="lazy"
+    decoding="async"
+  />
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    /* the broom must overlap the next section */
+    z-index: var(--z-content);
+    display: grid;
+    min-height: 35.875rem; /* 574 tablet frame */
+    color: var(--color-white);
+  }
+
+  /* Full-bleed photo (class lands on the <img> inside <picture>) with a light scrim.
+     The <picture> wrapper is taken out of the grid flow so it doesn't add a row. */
+  .hero :global(.hero__picture) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-scrim);
+    pointer-events: none;
+  }
+
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding: calc(var(--header-height) + var(--space-9)) var(--page-gutter) var(--space-9);
+  }
+
+  .hero__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    width: 100%;
+    max-width: 50.8125rem; /* 813 */
+    padding: var(--space-7) var(--space-6);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-grey-block-20);
+    box-shadow: var(--shadow-card);
+    /* Not in the Figma export: blur behind the glass card for legibility */
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    text-align: center;
+  }
+
+  .hero__top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .hero__eyebrow {
+    font-family: var(--font-display);
+    font-size: var(--text-h5);
+    line-height: var(--leading-h5);
+  }
+
+  .hero__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .hero__title {
+    color: var(--color-cream);
+    font-size: var(--text-h1);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-h1);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .hero__subtitle {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .hero__bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    width: 100%;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  .hero__highlights {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    text-align: start;
+  }
+
+  /* Hairline dividers between highlights (35px tall) */
+  .hero__highlights > :global(li + li) {
+    position: relative;
+    padding-inline-start: calc(var(--space-3) + 3px);
+  }
+
+  .hero__highlights > :global(li + li)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 35px;
+    border-left: 0.5px solid var(--color-divider-green);
+    transform: translateY(-50%);
+  }
+
+  /* Tablet and up: always one centred row of four. A wrapped flex row left the 4th item
+     alone on a second line (with its divider) at 768–810px; columns instead shrink by
+     wrapping the item text. */
+  @media (min-width: 768px) {
+    .hero__highlights {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      justify-content: center;
+    }
+
+    .hero__highlights :global(.highlight__text) {
+      white-space: normal;
+    }
+  }
+
+  /* Narrow tablets: slightly tighter gaps keep every item on its designed lines */
+  @media (min-width: 768px) and (max-width: 819.98px) {
+    .hero__highlights {
+      column-gap: var(--space-2);
+    }
+
+    .hero__highlights > :global(li + li) {
+      padding-inline-start: calc(var(--space-2) + 3px);
+    }
+  }
+
+  .hero__broom {
+    display: none;
+  }
+
+  /* ---- Mobile (derived) ---- */
+  @media (max-width: 767.98px) {
+    .hero {
+      min-height: 0;
+    }
+
+    .hero__inner {
+      padding-block: calc(var(--header-height) + var(--space-6)) var(--space-7);
+    }
+
+    .hero__card {
+      gap: var(--space-6);
+      padding: var(--space-6) var(--space-4);
+    }
+
+    .hero__actions {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 2 × 2 grid without dividers */
+    .hero__highlights {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: var(--space-3) var(--space-2);
+      width: 100%;
+    }
+
+    .hero__highlights > :global(li + li) {
+      padding-inline-start: 3px;
+    }
+
+    .hero__highlights > :global(li + li)::before {
+      content: none;
+    }
+
+    .hero__highlights :global(.highlight__text) {
+      white-space: normal;
+    }
+
+  }
+
+  /* ---- Desktop ---- */
+  @media (min-width: 1200px) {
+    .hero {
+      min-height: 52.5rem; /* 840 */
+    }
+
+    .hero__inner {
+      /* card centre sits 39.5px below the hero centre, as in Figma */
+      padding-block: calc(var(--header-height) + var(--space-9)) var(--space-9);
+    }
+
+    .hero__card {
+      gap: var(--space-9);
+      padding: var(--space-8) var(--space-10);
+    }
+
+    .hero__top {
+      gap: var(--space-8);
+    }
+
+    .hero__heading {
+      gap: var(--space-1);
+    }
+
+    .hero__bottom {
+      gap: var(--space-6);
+    }
+
+    .hero__actions {
+      gap: var(--space-6);
+    }
+
+    /* Decorative birch broom: Figma 496 × 744 at 1440, rotated −21°, overlapping section 02.
+       Lowered from Figma (top 424px) so its leaves start below the text card (bottom ≈ 660px
+       at every desktop width) instead of covering the card's right edge. */
+    .hero__broom {
+      position: absolute;
+      z-index: 2;
+      top: 35rem;
+      left: calc(71.8% + 4.5rem);
+      display: block;
+      width: 34.45%;
+      max-width: 31rem;
+      height: auto;
+      aspect-ratio: 2 / 3;
+      object-fit: contain;
+      transform: rotate(-21.22deg);
+      pointer-events: none;
+      user-select: none;
+    }
+  }
+</style>

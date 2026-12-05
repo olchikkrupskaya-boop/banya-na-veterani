@@ -1,0 +1,497 @@
+---
+import { Image } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import FormField from '../ui/FormField.astro';
+import ClockIcon from '../../assets/icons/clock-circle.svg';
+import { bookingForm, business, contacts, facts, sectionIds } from '../../data/site';
+import type { BookingRules } from '../../lib/bookingValidation';
+
+const { fields, messages } = bookingForm;
+
+/** Everything the browser script needs, serialised at build time (keeps site.ts and its
+ *  images out of the client bundle). */
+const rules: BookingRules = {
+  opens: contacts.hours.opens,
+  closes: contacts.hours.closes,
+  maxGuests: facts.maxGuests,
+  messages,
+};
+const config = {
+  rules,
+  submitLabel: bookingForm.submit,
+  submittingLabel: bookingForm.submitting,
+  successMessage: messages.success,
+  errorMessage: messages.error,
+  phone: business.phone,
+};
+export type BookingFormConfig = typeof config;
+---
+
+<section class="booking" id={sectionIds.booking} aria-labelledby="booking-title">
+  <div class="booking__bg" aria-hidden="true">
+    <Image
+      class="booking__leaves"
+      src={bookingForm.background.src}
+      alt=""
+      widths={[720, 1024]}
+      sizes="(min-width: 1200px) 1610px, (min-width: 768px) 1100px, 1300px"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <div class="booking__card">
+    <div class="booking__intro">
+      <p class="booking__eyebrow">{bookingForm.eyebrow}</p>
+      <h2 class="booking__title" id="booking-title">{bookingForm.title}</h2>
+      <p class="booking__note">
+        <ClockIcon class="booking__note-icon" aria-hidden="true" />
+        <span>{bookingForm.note}</span>
+      </p>
+    </div>
+
+    <form
+      class="booking__form"
+      novalidate
+      data-booking-form
+      data-config={JSON.stringify(config)}
+      aria-labelledby="booking-title"
+    >
+      <div class="booking__fields">
+        <FormField
+          id="booking-name"
+          name="name"
+          label={fields.name.label}
+          placeholder={fields.name.placeholder}
+          type="text"
+          autocomplete="name"
+          maxlength={80}
+          required
+        />
+        <FormField
+          id="booking-phone"
+          name="phone"
+          label={fields.phone.label}
+          placeholder={fields.phone.placeholder}
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          maxlength={20}
+          required
+        />
+        <FormField
+          id="booking-date"
+          name="date"
+          label={fields.date.label}
+          placeholder={fields.date.placeholder}
+          type="date"
+          required
+        />
+        <FormField
+          id="booking-time"
+          name="time"
+          label={fields.time.label}
+          placeholder={fields.time.placeholder}
+          type="time"
+          min={contacts.hours.opens}
+          max={contacts.hours.closes}
+          required
+        />
+        <FormField
+          id="booking-guests"
+          name="guests"
+          label={fields.guests.label}
+          type="number"
+          inputmode="numeric"
+          min={1}
+          max={facts.maxGuests}
+          step={1}
+        />
+      </div>
+
+      <div class="booking__actions">
+        <Button type="submit" variant="dark" class="booking__submit" data-submit fixed>
+          <span data-submit-label>{bookingForm.submit}</span>
+        </Button>
+        <p class="booking__confirmation">{bookingForm.confirmation}</p>
+      </div>
+
+      <p class="booking__status booking__status--success" role="status" tabindex="-1" data-success>
+      </p>
+      <p class="booking__status booking__status--error" role="alert" tabindex="-1" data-error></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import type { BookingFormConfig } from './Booking.astro';
+  import {
+    localISODate,
+    validateBooking,
+    type BookingErrors,
+    type BookingField,
+    type BookingValues,
+  } from '../../lib/bookingValidation';
+  import { submitBooking } from '../../lib/submitBooking';
+
+  const FIELDS: BookingField[] = ['name', 'phone', 'date', 'time', 'guests'];
+
+  const form = document.querySelector<HTMLFormElement>('[data-booking-form]');
+
+  /* Every «Забронювати» link ([data-book]) scrolls to the form and focuses its first field.
+     Without JavaScript the links still jump to #booking. */
+  if (form) {
+    const card = form.closest<HTMLElement>('.booking__card') ?? form;
+    const firstField = form.querySelector<HTMLInputElement>('input')!;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element).closest('a[data-book]');
+      if (!link) return;
+      event.preventDefault();
+
+      // Show the card with its heading; if that would push the first field below the
+      // fold (small phones), scroll to the form itself instead.
+      const cardTop = card.getBoundingClientRect().top;
+      const fieldBottom = firstField.getBoundingClientRect().bottom;
+      const target = fieldBottom - cardTop + 32 > window.innerHeight ? form : card;
+
+      target.scrollIntoView({
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      firstField.focus({ preventScroll: true });
+      history.replaceState(null, '', link.getAttribute('href'));
+    });
+  }
+
+  if (form?.dataset.config) {
+    const config = JSON.parse(form.dataset.config) as BookingFormConfig;
+    const submitButton = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const successBox = form.querySelector<HTMLElement>('[data-success]')!;
+    const errorBox = form.querySelector<HTMLElement>('[data-error]')!;
+    const input = (name: BookingField) =>
+      form.elements.namedItem(name) as HTMLInputElement;
+    const errorSlot = (name: BookingField) =>
+      form.querySelector<HTMLElement>(`[data-error-for="${name}"]`)!;
+
+    let attempted = false;
+    let submitting = false;
+
+    // The date can't be in the past (set at runtime: the page is static).
+    const setMinDate = () => input('date').setAttribute('min', localISODate());
+    setMinDate();
+
+    const readValues = (): BookingValues =>
+      Object.fromEntries(FIELDS.map((name) => [name, input(name).value])) as BookingValues;
+
+    const showFieldError = (name: BookingField, message?: string) => {
+      const el = input(name);
+      errorSlot(name).textContent = message ?? '';
+      if (message) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+    };
+
+    const showErrors = (errors: BookingErrors) => {
+      FIELDS.forEach((name) => showFieldError(name, errors[name]));
+    };
+
+    const clearStatus = () => {
+      successBox.textContent = '';
+      errorBox.replaceChildren();
+    };
+
+    const setSubmitting = (value: boolean) => {
+      submitting = value;
+      form.toggleAttribute('data-submitting', value);
+      form.setAttribute('aria-busy', String(value));
+      // aria-disabled keeps the button focusable while blocking repeat submits
+      submitButton.setAttribute('aria-disabled', String(value));
+      submitLabel.textContent = value ? config.submittingLabel : config.submitLabel;
+    };
+
+    // Re-check a single field as the visitor edits it (after a failed submit,
+    // or once that field has been marked invalid).
+    const revalidateField = (name: BookingField) => {
+      const { errors } = validateBooking(readValues(), config.rules);
+      showFieldError(name, errors[name]);
+    };
+
+    FIELDS.forEach((name) => {
+      const el = input(name);
+      el.addEventListener('input', () => {
+        if (attempted || el.getAttribute('aria-invalid') === 'true') revalidateField(name);
+      });
+      el.addEventListener('blur', () => {
+        if (el.value.trim() !== '') revalidateField(name);
+      });
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitting) return;
+
+      attempted = true;
+      clearStatus();
+
+      const { errors, data } = validateBooking(readValues(), config.rules);
+      showErrors(errors);
+
+      if (!data) {
+        const firstInvalid = FIELDS.find((name) => errors[name]);
+        if (firstInvalid) input(firstInvalid).focus();
+        return;
+      }
+
+      setSubmitting(true);
+      try {
+        await submitBooking(data);
+        form.reset();
+        setMinDate();
+        attempted = false;
+        showErrors({});
+        successBox.textContent = config.successMessage;
+        successBox.focus();
+      } catch (error) {
+        console.error('[booking] submit failed', error);
+        const phoneLink = document.createElement('a');
+        phoneLink.href = `tel:${config.phone.tel}`;
+        phoneLink.textContent = config.phone.display;
+        errorBox.replaceChildren(`${config.errorMessage} `, phoneLink);
+        errorBox.focus();
+      } finally {
+        setSubmitting(false);
+      }
+    });
+  }
+</script>
+
+<style>
+  .booking {
+    /* Leaves composition (see .booking__leaves), set per breakpoint below:
+       --leaves-w       image width before rotation (= the broom's height on screen)
+       --leaves-anchor  horizontal reference: 50% = section centre, 100% = right edge
+       --leaves-x       offset of the image centre from that reference
+       --leaves-y       offset of the image centre from the card's top edge */
+    --booking-pad-top: 7rem; /* white gap for the leaves above the card, as on desktop */
+    --leaves-w: 81.25rem; /* 1300 */
+    --leaves-anchor: 100%;
+    --leaves-x: -24.375rem; /* rope just off the right edge, leaves across the screen */
+    --leaves-y: 27.25rem; /* leaf tops ~150px above the card */
+
+    position: relative;
+    isolation: isolate;
+    padding: var(--booking-pad-top) var(--page-gutter) var(--space-9);
+  }
+
+  /* ---- Leaf background ----
+     The oak broom (a transparent portrait PNG) is rotated −90° so it lies tips-left with the
+     rope on the right. The box spans the section's width and runs from 20rem above it (so
+     the leaves rise into the contacts section, under its content, as in Figma) to its
+     bottom edge, and clips the image there. Real clipping (not clip-path) matters: overflow
+     would otherwise let the page scroll past the footer, and make phones zoom out. */
+  .booking__bg {
+    position: absolute;
+    z-index: -1;
+    inset: -20rem 0 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .booking__leaves {
+    position: absolute;
+    top: calc(20rem + var(--booking-pad-top) + var(--leaves-y));
+    left: calc(var(--leaves-anchor) + var(--leaves-x));
+    width: var(--leaves-w);
+    max-width: none;
+    height: calc(var(--leaves-w) * 1.5); /* image ratio 1024 × 1536 */
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+
+  /* ---- Glass card ---- */
+  .booking__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-9);
+    width: 100%;
+    max-width: 71.875rem; /* 1150 */
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-4);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-green-20);
+    box-shadow: var(--shadow-card);
+    color: var(--color-white);
+    /* Blur as in Figma; the slight darkening (not in Figma) keeps white text legible */
+    -webkit-backdrop-filter: blur(24px) brightness(0.78);
+    backdrop-filter: blur(24px) brightness(0.78);
+  }
+
+  .booking__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    text-align: center;
+  }
+
+  .booking__eyebrow {
+    font-family: var(--font-display);
+    font-size: var(--text-h5);
+    line-height: var(--leading-h5);
+  }
+
+  .booking__title {
+    max-width: 42.125rem; /* 674 */
+    margin-top: var(--space-2);
+    font-size: var(--text-h2);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-h2);
+    text-wrap: balance;
+  }
+
+  .booking__note {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    background-color: var(--color-green-strong);
+    text-align: start;
+  }
+
+  .booking__note-icon {
+    flex: none;
+  }
+
+  .booking__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    width: 100%;
+    max-width: 35.375rem; /* 566 */
+  }
+
+  .booking__fields {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .booking__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .booking__confirmation {
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+  }
+
+  .booking__form[data-submitting] .booking__submit {
+    cursor: progress;
+    opacity: 0.75;
+  }
+
+  .booking__status {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .booking__status:empty {
+    display: none;
+  }
+
+  .booking__status:focus {
+    outline: none;
+  }
+
+  .booking__status:focus-visible {
+    outline: 3px solid var(--color-white);
+    outline-offset: 4px;
+  }
+
+  .booking__status--success,
+  .booking__status--error {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  .booking__status--success {
+    background-color: var(--color-green-strong);
+  }
+
+  .booking__status--error {
+    background-color: var(--color-dark-gray);
+  }
+
+  .booking__status :global(a) {
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+  }
+
+  /* ---- Tablet ---- */
+  @media (min-width: 768px) {
+    .booking {
+      --booking-pad-top: 8rem;
+      --leaves-w: 68.75rem; /* 1100 */
+      --leaves-x: -30.4375rem; /* rope at the right edge */
+      --leaves-y: 20.375rem; /* leaf tops ~170px above the card */
+
+      padding-block-end: var(--section-space);
+    }
+
+    .booking__card {
+      padding: 2.5rem; /* 40 */
+    }
+
+    .booking__fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr)); /* 250 + 34 slack in Figma */
+      column-gap: var(--space-7);
+    }
+
+    .booking__actions {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-7);
+      margin-top: var(--space-2);
+    }
+  }
+
+  /* ---- Desktop: intro | form side by side ---- */
+  @media (min-width: 1200px) {
+    .booking {
+      /* 112px gap after the contacts section + 76px to the card, as in Figma.
+         Broom fitted to the Figma render, then made 15% smaller and lowered (owner's
+         request): rope just below the card, leaf tops ~200px above it. Centred, so the
+         composition keeps its size at every desktop width. */
+      --booking-pad-top: 11.75rem; /* 188 */
+      --leaves-w: 100.625rem; /* 1610 */
+      --leaves-anchor: 50%;
+      --leaves-x: -2.25rem;
+      --leaves-y: 32.8125rem; /* 525 */
+
+      padding-block-end: 12.125rem; /* 194 */
+    }
+
+    .booking__card {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      gap: var(--space-9);
+    }
+
+    .booking__intro {
+      flex: 0 1 28.5rem; /* 456 */
+      align-items: flex-start;
+      text-align: start;
+    }
+
+    .booking__title {
+      margin-top: var(--space-2);
+    }
+  }
+</style>

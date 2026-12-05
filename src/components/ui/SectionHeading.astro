@@ -1,0 +1,71 @@
+---
+/**
+ * Script eyebrow (Bad Script, Figma h5) + uppercase section title (Gilroy Regular, Figma h3).
+ * The eyebrow is a <p> placed before the heading; the title is the section's heading element.
+ */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  /** Heading level of the title. Sections use h2; the hero h1 is separate. */
+  level?: 2 | 3;
+  /** id for aria-labelledby on the parent section. */
+  id?: string;
+  align?: 'start' | 'center';
+  tone?: 'dark' | 'light';
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  level = 2,
+  id,
+  align = 'start',
+  tone = 'dark',
+  class: className,
+} = Astro.props;
+const Heading = `h${level}` as const;
+---
+
+<div class:list={['section-heading', `section-heading--${align}`, `section-heading--${tone}`, className]}>
+  {eyebrow && <p class="section-heading__eyebrow">{eyebrow}</p>}
+  <Heading class="section-heading__title" id={id}>{title}</Heading>
+</div>
+
+<style>
+  .section-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    color: var(--color-dark-gray);
+  }
+
+  @media (min-width: 1200px) {
+    .section-heading {
+      gap: var(--space-3);
+    }
+  }
+
+  .section-heading--center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .section-heading--light {
+    color: var(--color-white);
+  }
+
+  .section-heading__eyebrow {
+    font-family: var(--font-display);
+    font-size: var(--text-h5);
+    line-height: var(--leading-h5);
+  }
+
+  .section-heading__title {
+    font-family: var(--font-sans);
+    font-size: var(--text-h3);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--leading-h3);
+    text-transform: uppercase;
+  }
+</style>

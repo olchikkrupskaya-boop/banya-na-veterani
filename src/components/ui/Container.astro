@@ -1,0 +1,27 @@
+---
+import type { HTMLTag, Polymorphic } from 'astro/types';
+
+type Props<Tag extends HTMLTag = 'div'> = Polymorphic<{ as: Tag }> & {
+  /** Drop the side gutter (e.g. for edge-to-edge media on small screens). */
+  flush?: boolean;
+};
+
+const { as: Tag = 'div', flush = false, class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={['container', { 'container--flush': flush }, className]} {...rest}>
+  <slot />
+</Tag>
+
+<style>
+  .container {
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  .container--flush {
+    padding-inline: 0;
+  }
+</style>

@@ -1,0 +1,214 @@
+---
+import { Image } from 'astro:assets';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Chip from '../ui/Chip.astro';
+import InfoCard from '../ui/InfoCard.astro';
+import BenefitCard from '../BenefitCard.astro';
+import CheckIcon from '../../assets/icons/check-read.svg';
+import { overview, sectionIds } from '../../data/site';
+---
+
+<section class="overview" id={sectionIds.sauna} aria-labelledby="overview-title">
+  <div class="overview__main">
+    <Image
+      class="overview__photo"
+      src={overview.photo.src}
+      alt={overview.photo.alt}
+      widths={[480, 720, 1000, 1400]}
+      sizes="(min-width: 1200px) 46vw, (min-width: 768px) 44vw, 100vw"
+      loading="lazy"
+      decoding="async"
+    />
+
+    <div class="overview__content">
+      <SectionHeading id="overview-title" eyebrow={overview.eyebrow} title={overview.title} />
+
+      <ul role="list" class="overview__features" aria-label="Коротко">
+        {overview.features.map((feature) => <Chip as="li">{feature}</Chip>)}
+      </ul>
+
+      <p class="overview__description">
+        {overview.description.map((line, i) => (i === 0 ? line : [<br />, line]))}
+      </p>
+
+      <div class="overview__amenities">
+        <p class="overview__amenities-label">
+          <span class="overview__check" aria-hidden="true"><CheckIcon /></span>
+          {overview.amenitiesLabel}
+        </p>
+        <p>{overview.amenities}</p>
+      </div>
+    </div>
+  </div>
+
+  <InfoCard as="ul" role="list" class="overview__benefits">
+    {overview.benefits.map((benefit) => <BenefitCard {...benefit} />)}
+  </InfoCard>
+</section>
+
+<style>
+  .overview {
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+    padding-block: var(--section-space) 0;
+    color: var(--color-dark-gray);
+  }
+
+  .overview__main {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .overview__photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-media);
+    box-shadow: var(--shadow-card);
+  }
+
+  .overview__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6875rem; /* 11 (tablet) */
+  }
+
+  .overview__features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .overview__amenities {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .overview__amenities-label {
+    display: flex;
+    align-items: center;
+    font-size: var(--text-caption);
+    text-transform: uppercase;
+  }
+
+  /* 32px icon box; the check glyph sits centred inside (as in Figma) */
+  .overview__check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  /* Look (glass, radius, shadow) comes from InfoCard, as on the pricing cards; the
+     two-class selectors keep this layout ahead of InfoCard's own padding and flex. */
+  .overview .overview__benefits {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-9);
+    padding: var(--space-6) var(--space-3);
+  }
+
+  /* Hairline dividers between benefit cards */
+  .overview__benefits > :global(li + li) {
+    padding-top: var(--space-6);
+    border-top: 0.5px solid var(--color-divider-grey);
+  }
+
+  /* ---- Tablet ---- */
+  @media (min-width: 768px) {
+    .overview__main {
+      grid-template-columns: minmax(0, 331fr) minmax(0, 362fr);
+      align-items: center;
+      gap: var(--space-10);
+    }
+
+    .overview__photo {
+      aspect-ratio: auto;
+      height: 21rem; /* 336 */
+    }
+
+    .overview .overview__benefits {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-2);
+      margin-top: 2.4375rem; /* 39 */
+    }
+
+    .overview__benefits > :global(li + li) {
+      padding-top: 0;
+      padding-inline-start: var(--space-2);
+      border-top: 0;
+      border-left: 0.5px solid var(--color-divider-grey);
+    }
+  }
+
+  /* ---- Desktop: photo bleeds to the left edge, benefits panel overlaps its corner ---- */
+  @media (min-width: 1200px) {
+    .overview {
+      position: relative;
+      padding-inline: 0 var(--page-gutter);
+    }
+
+    .overview__main {
+      grid-template-columns: minmax(0, 662fr) minmax(0, 718fr);
+      align-items: start;
+      gap: 4.25rem; /* 68 */
+    }
+
+    .overview__photo {
+      height: 35rem; /* 560 */
+      border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    }
+
+    .overview__content {
+      max-width: 35.3125rem; /* 565 */
+      padding-top: 5.625rem; /* 90 */
+      gap: var(--space-3);
+    }
+
+    .overview__description {
+      margin-top: var(--space-4);
+    }
+
+    .overview__amenities {
+      gap: var(--space-2);
+      margin-top: var(--space-9);
+    }
+
+    .overview__amenities-label {
+      font-size: var(--text-body);
+    }
+
+    .overview .overview__benefits {
+      position: relative;
+      z-index: 1;
+      grid-template-columns: repeat(3, 176px);
+      justify-content: center;
+      gap: 6rem; /* 48 + divider + 48 */
+      width: fit-content;
+      margin: -3.1875rem 0 0 auto; /* overlaps the photo by 51px */
+      padding: var(--space-6) var(--space-10);
+    }
+
+    .overview__benefits > :global(li + li) {
+      position: relative;
+      padding-inline-start: 0;
+      border-left: 0;
+    }
+
+    /* Dividers sit in the middle of the 96px gaps */
+    .overview__benefits > :global(li + li)::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: calc(-1 * var(--space-9));
+      height: 174px;
+      border-left: 0.5px solid var(--color-divider-grey);
+    }
+  }
+</style>

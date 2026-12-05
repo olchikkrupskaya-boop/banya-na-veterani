@@ -18,20 +18,16 @@ export default defineConfig({
       subsets: ['cyrillic', 'latin'],
       fallbacks: ['cursive'],
     },
-    // Free stand-in for Gilroy until licensed files are added (variable font, 400–700).
+    // Body and heading font (owner's choice, replaces Gilroy from the Figma design)
     {
       provider: fontProviders.google(),
-      name: 'Manrope',
-      cssVariable: '--font-manrope',
-      weights: ['400 700'],
+      name: 'Roboto',
+      cssVariable: '--font-roboto',
+      weights: [400, 500, 700],
       styles: ['normal'],
       // cyrillic-ext holds the hryvnia sign (₴)
       subsets: ['cyrillic', 'cyrillic-ext', 'latin'],
       fallbacks: ['sans-serif'],
     },
-    // Gilroy (commercial): when licensed .woff2 files are added to src/assets/fonts/,
-    // register them here with fontProviders.local() and cssVariable '--font-gilroy'
-    // (plus <Font cssVariable="--font-gilroy" /> in BaseLayout). tokens.css reads
-    // --font-gilroy first, so no component changes are needed.
   ],
 });

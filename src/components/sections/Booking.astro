@@ -110,7 +110,7 @@ export type BookingFormConfig = typeof config;
       </div>
 
       <div class="booking__actions">
-        <Button type="submit" variant="dark" class="booking__submit" data-submit fixed>
+        <Button type="submit" variant="dark" class="booking__submit" data-submit block>
           <span data-submit-label>{bookingForm.submit}</span>
         </Button>
         <p class="booking__confirmation">{bookingForm.confirmation}</p>
@@ -453,8 +453,11 @@ export type BookingFormConfig = typeof config;
       column-gap: var(--space-7);
     }
 
+    /* Same columns as the fields above, so the submit button is exactly as wide as
+       an input (owner's request); the confirmation note takes the second column. */
     .booking__actions {
-      flex-direction: row;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: center;
       gap: var(--space-7);
       margin-top: var(--space-2);

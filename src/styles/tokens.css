@@ -43,11 +43,9 @@
   --color-focus: var(--color-green-strong);
 
   /* ---- Font families ---- */
-  /* Gilroy (commercial) is used once licensed files are self-hosted as --font-gilroy
-     (see astro.config.mjs). Until then Manrope, a free geometric sans with Cyrillic,
-     stands in. Both are loaded by Astro's Fonts API. */
-  --font-sans: var(--font-gilroy, var(--font-manrope, 'Manrope')), 'Segoe UI', system-ui,
-    -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  /* Roboto (self-hosted via the Fonts API, see astro.config.mjs) replaces Gilroy from
+     the Figma design, at the owner's request. */
+  --font-sans: var(--font-roboto, 'Roboto'), 'Segoe UI', system-ui, -apple-system, sans-serif;
   /* --font-script is set by Astro's Fonts API (Bad Script, cyrillic + latin). */
   --font-display: var(--font-script, 'Bad Script'), cursive;
 

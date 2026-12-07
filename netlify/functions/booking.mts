@@ -4,6 +4,11 @@
  * Needs two environment variables in Netlify (Site configuration → Environment variables):
  *   TELEGRAM_BOT_TOKEN  the bot token from @BotFather (secret: never put it in site code)
  *   TELEGRAM_CHAT_ID    the chat that receives bookings (your user id or a group id)
+ * and, for the anti-bot check (Cloudflare Turnstile):
+ *   TURNSTILE_SECRET_KEY        secret key of the Turnstile widget (secret)
+ *   PUBLIC_TURNSTILE_SITE_KEY   its site key (public; read by the page at build time)
+ * Set both Turnstile keys together. Without them, Cloudflare's test keys are used: every
+ * check passes, so the form works but has no bot protection.
  *
  * The data is validated again here with the same rules as the form, so nothing malformed
  * reaches Telegram even if someone posts to this URL directly.
@@ -21,6 +26,29 @@ declare const Netlify: { env: { get(name: string): string | undefined } };
 export const config = { path: '/api/booking' };
 
 const MAX_BODY_BYTES = 4096;
+
+/** Cloudflare's test secret: accepts only tokens from the test site key (see Booking.astro). */
+const TURNSTILE_TEST_SECRET = '1x0000000000000000000000000000000AA';
+const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+/** Asks Cloudflare whether the Turnstile token is valid. Throws if Cloudflare can't be reached. */
+async function verifyTurnstile(token: string, ip: string | null): Promise<boolean> {
+  if (!token) return false;
+  const form = new URLSearchParams({
+    secret: Netlify.env.get('TURNSTILE_SECRET_KEY') || TURNSTILE_TEST_SECRET,
+    response: token,
+  });
+  if (ip) form.set('remoteip', ip);
+  const response = await fetch(TURNSTILE_VERIFY_URL, {
+    method: 'POST',
+    body: form,
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error(`Turnstile siteverify returned ${response.status}`);
+  const result = (await response.json()) as { success?: boolean; 'error-codes'?: string[] };
+  if (!result.success) console.warn('[booking] Turnstile rejected', result['error-codes']);
+  return result.success === true;
+}
 const MAX_NAME_LENGTH = 80;
 
 // The server only needs to know *which* fields failed; the form shows its own texts.
@@ -97,6 +125,18 @@ export default async (req: Request): Promise<Response> => {
   // Honeypot: the hidden «website» field is empty for people and filled by most bots.
   // Answer "ok" so the bot doesn't retry, but send nothing.
   if (text(body.website)) return json({ ok: true });
+
+  // Anti-bot check (Cloudflare Turnstile), before anything is sent to Telegram
+  try {
+    const ip = req.headers.get('x-nf-client-connection-ip');
+    const turnstileToken = typeof body.turnstileToken === 'string' ? body.turnstileToken : '';
+    if (!(await verifyTurnstile(turnstileToken.slice(0, 2048), ip))) {
+      return json({ error: 'captcha-failed' }, 403);
+    }
+  } catch (error) {
+    console.error('[booking] Turnstile check failed', error);
+    return json({ error: 'captcha-unavailable' }, 502);
+  }
 
   const values: BookingValues = {
     name: text(body.name),

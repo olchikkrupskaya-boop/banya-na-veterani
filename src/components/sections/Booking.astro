@@ -8,6 +8,12 @@ import type { BookingRules } from '../../lib/bookingValidation';
 
 const { fields, messages } = bookingForm;
 
+/* Cloudflare Turnstile (anti-bot check). Set PUBLIC_TURNSTILE_SITE_KEY in Netlify; without it
+   the page uses Cloudflare's test key, which always passes (no real protection). The matching
+   secret (TURNSTILE_SECRET_KEY) is checked in netlify/functions/booking.mts. */
+const TURNSTILE_TEST_SITE_KEY = '1x00000000000000000000AA';
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || TURNSTILE_TEST_SITE_KEY;
+
 /** Everything the browser script needs, serialised at build time (keeps site.ts and its
  *  images out of the client bundle). */
 const rules: BookingRules = {
@@ -22,6 +28,7 @@ const config = {
   submittingLabel: bookingForm.submitting,
   successMessage: messages.success,
   errorMessage: messages.error,
+  captchaRequiredMessage: messages.captchaRequired,
   phone: business.phone,
   phonePrefix: fields.phone.prefix,
 };
@@ -118,6 +125,25 @@ export type BookingFormConfig = typeof config;
         <input id="booking-website" name="website" type="text" tabindex="-1" autocomplete="off" />
       </div>
 
+      {/* Turnstile widget: usually passes on its own; at most the visitor ticks a box.
+          It adds a hidden «cf-turnstile-response» input that the form script sends along. */}
+      <div class="booking__captcha">
+        <p class="booking__captcha-label" id="booking-captcha-label">{fields.captcha.label}</p>
+        <div class="booking__captcha-box" role="group" aria-labelledby="booking-captcha-label">
+          <div
+            class="cf-turnstile"
+            data-sitekey={turnstileSiteKey}
+            data-language="uk"
+            data-theme="light"
+            data-size="flexible"
+          >
+          </div>
+        </div>
+        <p class="booking__captcha-error" data-captcha-error></p>
+      </div>
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer
+      ></script>
+
       <div class="booking__actions">
         <Button type="submit" variant="dark" class="booking__submit" data-submit block>
           <span data-submit-label>{bookingForm.submit}</span>
@@ -182,6 +208,9 @@ export type BookingFormConfig = typeof config;
     const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
     const successBox = form.querySelector<HTMLElement>('[data-success]')!;
     const errorBox = form.querySelector<HTMLElement>('[data-error]')!;
+    const captchaError = form.querySelector<HTMLElement>('[data-captcha-error]')!;
+    const captchaToken = () =>
+      (form.elements.namedItem('cf-turnstile-response') as HTMLInputElement | null)?.value ?? '';
     const input = (name: BookingField) =>
       form.elements.namedItem(name) as HTMLInputElement;
     const errorSlot = (name: BookingField) =>
@@ -299,10 +328,19 @@ export type BookingFormConfig = typeof config;
         return;
       }
 
+      // Anti-bot check must be done (it usually completes on its own while the visitor types)
+      const turnstileToken = captchaToken();
+      if (!turnstileToken) {
+        captchaError.textContent = config.captchaRequiredMessage;
+        return;
+      }
+      captchaError.textContent = '';
+
       setSubmitting(true);
       try {
         await submitBooking(data, {
           honeypot: (form.elements.namedItem('website') as HTMLInputElement | null)?.value,
+          turnstileToken,
         });
         form.reset();
         setMinDate();
@@ -319,6 +357,9 @@ export type BookingFormConfig = typeof config;
         errorBox.focus();
       } finally {
         setSubmitting(false);
+        // A Turnstile token works only once: get a fresh one for the next submit
+        const { turnstile } = window as Window & { turnstile?: { reset(el?: Element): void } };
+        turnstile?.reset(form.querySelector('.cf-turnstile') ?? undefined);
       }
     });
   }
@@ -433,6 +474,46 @@ export type BookingFormConfig = typeof config;
   .booking__fields {
     display: grid;
     gap: var(--space-3);
+  }
+
+  /* Laid out like a FormField (label, white 8px-radius box, error below). Turnstile draws
+     its own iframe (65px tall, ≥ 300px wide), so only the box around it is styled. */
+  .booking__captcha {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    /* The form puts space-7 between its blocks; pull up so the gap matches the field rows */
+    margin-top: calc(var(--space-3) - var(--space-7));
+  }
+
+  .booking__captcha-label {
+    color: var(--color-white);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .booking__captcha-box {
+    min-height: 65px;
+    overflow: hidden; /* clips the iframe to the rounded corners */
+    border-radius: var(--radius-md);
+    background-color: var(--color-white);
+  }
+
+  .booking__captcha-box :global(.cf-turnstile),
+  .booking__captcha-box :global(iframe) {
+    display: block;
+    width: 100%;
+  }
+
+  .booking__captcha-error {
+    color: var(--color-cream);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-caption);
+  }
+
+  .booking__captcha-error:empty {
+    display: none;
   }
 
   .booking__actions {

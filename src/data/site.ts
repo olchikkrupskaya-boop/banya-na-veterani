@@ -271,6 +271,7 @@ export const bookingForm = {
   fields: {
     name: { label: 'Ваше імʼя', placeholder: 'Імʼя' },
     phone: { label: 'Телефон', prefix: '+380', placeholder: '__ ___ __ __' },
+    captcha: { label: 'Перевірка безпеки' },
     date: { label: 'Дата', placeholder: 'дд.мм.рррр' },
     time: { label: 'Бажаний час', placeholder: '--:--' },
     guests: { label: 'Кількість гостей (не обовʼязково)', placeholder: '' },
@@ -288,6 +289,7 @@ export const bookingForm = {
     guestsRange: `Кількість гостей — від 1 до ${facts.maxGuests}`,
     success: 'Дякуємо! Запит надіслано. Ми передзвонимо для підтвердження.',
     error: 'Не вдалося надіслати запит. Спробуйте ще раз або зателефонуйте нам:',
+    captchaRequired: 'Підтвердіть, що ви не робот, і надішліть запит ще раз',
   },
 };
 

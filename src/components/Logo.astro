@@ -28,21 +28,18 @@ const { href = '#top' } = Astro.props;
     text-decoration: none;
   }
 
-  /* Leaf box from Figma: 43.27 × 27.25 at (7.24, 0); the vector inside is rotated. */
+  /* Leaf mark (45 × 28 SVG, already upright), centred above the word */
   .logo__mark {
     position: absolute;
     top: 0;
-    left: 7.24px;
+    left: 8px;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 43.27px;
-    height: 27.25px;
+    width: 45px;
+    height: 28px;
   }
 
   .logo__leaf {
     flex: none;
-    transform: rotate(-74.35deg) skewX(0.63deg);
   }
 
   .logo__text {

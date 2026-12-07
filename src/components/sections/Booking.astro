@@ -8,6 +8,12 @@ import type { BookingRules } from '../../lib/bookingValidation';
 
 const { fields, messages } = bookingForm;
 
+/* Cloudflare Turnstile (anti-bot check). Set PUBLIC_TURNSTILE_SITE_KEY in Netlify; without it
+   the page uses Cloudflare's test key, which always passes (no real protection). The matching
+   secret (TURNSTILE_SECRET_KEY) is checked in netlify/functions/booking.mts. */
+const TURNSTILE_TEST_SITE_KEY = '1x00000000000000000000AA';
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || TURNSTILE_TEST_SITE_KEY;
+
 /** Everything the browser script needs, serialised at build time (keeps site.ts and its
  *  images out of the client bundle). */
 const rules: BookingRules = {
@@ -22,7 +28,9 @@ const config = {
   submittingLabel: bookingForm.submitting,
   successMessage: messages.success,
   errorMessage: messages.error,
+  captchaRequiredMessage: messages.captchaRequired,
   phone: business.phone,
+  phonePrefix: fields.phone.prefix,
 };
 export type BookingFormConfig = typeof config;
 ---
@@ -73,8 +81,9 @@ export type BookingFormConfig = typeof config;
           name="phone"
           label={fields.phone.label}
           placeholder={fields.phone.placeholder}
+          prefix={fields.phone.prefix}
           type="tel"
-          inputmode="tel"
+          inputmode="numeric"
           autocomplete="tel"
           maxlength={20}
           required
@@ -115,6 +124,25 @@ export type BookingFormConfig = typeof config;
         <label for="booking-website">Не заповнюйте це поле</label>
         <input id="booking-website" name="website" type="text" tabindex="-1" autocomplete="off" />
       </div>
+
+      {/* Turnstile widget: usually passes on its own; at most the visitor ticks a box.
+          It adds a hidden «cf-turnstile-response» input that the form script sends along. */}
+      <div class="booking__captcha">
+        <p class="booking__captcha-label" id="booking-captcha-label">{fields.captcha.label}</p>
+        <div class="booking__captcha-box" role="group" aria-labelledby="booking-captcha-label">
+          <div
+            class="cf-turnstile"
+            data-sitekey={turnstileSiteKey}
+            data-language="uk"
+            data-theme="light"
+            data-size="flexible"
+          >
+          </div>
+        </div>
+        <p class="booking__captcha-error" data-captcha-error></p>
+      </div>
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer
+      ></script>
 
       <div class="booking__actions">
         <Button type="submit" variant="dark" class="booking__submit" data-submit block>
@@ -180,6 +208,9 @@ export type BookingFormConfig = typeof config;
     const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
     const successBox = form.querySelector<HTMLElement>('[data-success]')!;
     const errorBox = form.querySelector<HTMLElement>('[data-error]')!;
+    const captchaError = form.querySelector<HTMLElement>('[data-captcha-error]')!;
+    const captchaToken = () =>
+      (form.elements.namedItem('cf-turnstile-response') as HTMLInputElement | null)?.value ?? '';
     const input = (name: BookingField) =>
       form.elements.namedItem(name) as HTMLInputElement;
     const errorSlot = (name: BookingField) =>
@@ -192,8 +223,52 @@ export type BookingFormConfig = typeof config;
     const setMinDate = () => input('date').setAttribute('min', localISODate());
     setMinDate();
 
-    const readValues = (): BookingValues =>
-      Object.fromEntries(FIELDS.map((name) => [name, input(name).value])) as BookingValues;
+    /* The phone field shows a fixed +380 prefix, so visitors type only the 9 national digits.
+       A full number that is pasted or autofilled (+380… or 0…) is kept as typed. */
+    const phonePrefix = config.phonePrefix;
+    const fullPhone = (value: string) => {
+      const trimmed = value.trim();
+      if (!trimmed) return '';
+      const digits = trimmed.replace(/\D/g, '');
+      return /^(380\d{9}|0\d{9})$/.test(digits) ? trimmed : `${phonePrefix}${trimmed}`;
+    };
+
+    /* Phone mask: digits only, shown as «67 123 45 67» (9 digits after the fixed +380).
+       A pasted or autofilled full number (+380… or 0…) is trimmed to those 9 digits.
+       The caret stays after the same digit it was after, so editing mid-number works. */
+    const formatNationalPhone = (digits: string) =>
+      [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)]
+        .filter(Boolean)
+        .join(' ');
+
+    input('phone').addEventListener('input', () => {
+      const el = input('phone');
+      const caret = el.selectionStart ?? el.value.length;
+      const digitsBeforeCaret = el.value.slice(0, caret).replace(/\D/g, '').length;
+
+      let digits = el.value.replace(/\D/g, '');
+      const national = digits.match(/^(?:380|0)(\d{9})$/)?.[1];
+      digits = (national ?? digits).slice(0, 9);
+
+      const formatted = formatNationalPhone(digits);
+      if (formatted === el.value) return;
+      el.value = formatted;
+
+      // Put the caret back after the same number of digits
+      let pos = 0;
+      for (let seen = 0; pos < formatted.length && seen < digitsBeforeCaret; pos++) {
+        if (/\d/.test(formatted[pos])) seen++;
+      }
+      if (national) pos = formatted.length;
+      el.setSelectionRange(pos, pos);
+    });
+
+    const readValues = (): BookingValues => {
+      const values = Object.fromEntries(
+        FIELDS.map((name) => [name, input(name).value]),
+      ) as BookingValues;
+      return { ...values, phone: fullPhone(values.phone) };
+    };
 
     const showFieldError = (name: BookingField, message?: string) => {
       const el = input(name);
@@ -253,10 +328,19 @@ export type BookingFormConfig = typeof config;
         return;
       }
 
+      // Anti-bot check must be done (it usually completes on its own while the visitor types)
+      const turnstileToken = captchaToken();
+      if (!turnstileToken) {
+        captchaError.textContent = config.captchaRequiredMessage;
+        return;
+      }
+      captchaError.textContent = '';
+
       setSubmitting(true);
       try {
         await submitBooking(data, {
           honeypot: (form.elements.namedItem('website') as HTMLInputElement | null)?.value,
+          turnstileToken,
         });
         form.reset();
         setMinDate();
@@ -273,6 +357,9 @@ export type BookingFormConfig = typeof config;
         errorBox.focus();
       } finally {
         setSubmitting(false);
+        // A Turnstile token works only once: get a fresh one for the next submit
+        const { turnstile } = window as Window & { turnstile?: { reset(el?: Element): void } };
+        turnstile?.reset(form.querySelector('.cf-turnstile') ?? undefined);
       }
     });
   }
@@ -387,6 +474,46 @@ export type BookingFormConfig = typeof config;
   .booking__fields {
     display: grid;
     gap: var(--space-3);
+  }
+
+  /* Laid out like a FormField (label, white 8px-radius box, error below). Turnstile draws
+     its own iframe (65px tall, ≥ 300px wide), so only the box around it is styled. */
+  .booking__captcha {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    /* The form puts space-7 between its blocks; pull up so the gap matches the field rows */
+    margin-top: calc(var(--space-3) - var(--space-7));
+  }
+
+  .booking__captcha-label {
+    color: var(--color-white);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .booking__captcha-box {
+    min-height: 65px;
+    overflow: hidden; /* clips the iframe to the rounded corners */
+    border-radius: var(--radius-md);
+    background-color: var(--color-white);
+  }
+
+  .booking__captcha-box :global(.cf-turnstile),
+  .booking__captcha-box :global(iframe) {
+    display: block;
+    width: 100%;
+  }
+
+  .booking__captcha-error {
+    color: var(--color-cream);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-caption);
+  }
+
+  .booking__captcha-error:empty {
+    display: none;
   }
 
   .booking__actions {

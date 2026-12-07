@@ -11,24 +11,30 @@ type Props = Omit<HTMLAttributes<'input'>, 'id' | 'name'> & {
   id: string;
   name: string;
   label: string;
+  /** Fixed text shown inside the field before the value (e.g. a dialling code); not editable */
+  prefix?: string;
   class?: string;
 };
 
-const { id, name, label, class: className, required, ...inputAttrs } = Astro.props;
+const { id, name, label, prefix, class: className, required, ...inputAttrs } = Astro.props;
 const errorId = `${id}-error`;
+const prefixId = `${id}-prefix`;
 ---
 
 <div class:list={['field', className]} data-field={name}>
   <label class="field__label" for={id}>{label}</label>
-  <input
-    class="field__input"
-    id={id}
-    name={name}
-    required={required}
-    aria-required={required ? 'true' : undefined}
-    aria-describedby={errorId}
-    {...inputAttrs}
-  />
+  <div class="field__control">
+    {prefix && <span class="field__prefix" id={prefixId}>{prefix}</span>}
+    <input
+      class:list={['field__input', { 'field__input--prefixed': prefix }]}
+      id={id}
+      name={name}
+      required={required}
+      aria-required={required ? 'true' : undefined}
+      aria-describedby={prefix ? `${prefixId} ${errorId}` : errorId}
+      {...inputAttrs}
+    />
+  </div>
   <p class="field__error" id={errorId} data-error-for={name}></p>
 </div>
 
@@ -44,6 +50,27 @@ const errorId = `${id}-error`;
     color: var(--color-white);
     font-size: var(--text-body);
     line-height: var(--leading-body);
+  }
+
+  .field__control {
+    position: relative;
+  }
+
+  /* Sits over the input's left padding, in the same type as the typed value */
+  .field__prefix {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--space-4) + 2px); /* input padding + border */
+    display: flex;
+    align-items: center;
+    color: var(--color-dark-gray);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+    pointer-events: none; /* clicks go through to the input */
+  }
+
+  .field__input.field__input--prefixed {
+    padding-left: calc(var(--space-4) + 3.25rem);
   }
 
   .field__input {

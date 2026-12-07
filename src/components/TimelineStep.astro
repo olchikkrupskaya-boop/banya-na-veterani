@@ -15,7 +15,11 @@ const { title, meta, text } = Astro.props;
   <div class="step__body">
     <p class="step__title">
       <span class="step__name">{title}</span>
-      {' '}<span class="step__meta">{meta}</span>
+      {meta && (
+        <>
+          {' '}<span class="step__meta">{meta}</span>
+        </>
+      )}
     </p>
     <p class="step__text">{text}</p>
   </div>

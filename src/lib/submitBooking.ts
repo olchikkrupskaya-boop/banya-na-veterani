@@ -9,15 +9,16 @@ const ENDPOINT = '/api/booking';
  * validation, Telegram delivery), and the form then shows the error with the phone number.
  *
  * `honeypot` is the value of the hidden anti-spam field (empty for real visitors).
+ * `turnstileToken` is the Cloudflare Turnstile token; the server verifies it with Cloudflare.
  */
 export async function submitBooking(
   data: BookingRequest,
-  { honeypot = '' }: { honeypot?: string } = {},
+  { honeypot = '', turnstileToken = '' }: { honeypot?: string; turnstileToken?: string } = {},
 ): Promise<void> {
   const response = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...data, website: honeypot }),
+    body: JSON.stringify({ ...data, website: honeypot, turnstileToken }),
     signal: AbortSignal.timeout(15_000),
   });
 

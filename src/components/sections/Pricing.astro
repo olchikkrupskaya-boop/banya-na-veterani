@@ -117,6 +117,11 @@ const { summary, offer, table } = pricing;
     flex: none;
   }
 
+  /* The SVG file hard-codes white fills (shared with Booking); recolour it here only */
+  .pricing__note-icon :global(path) {
+    fill: var(--color-accent);
+  }
+
   .pricing__offer {
     gap: var(--space-3);
   }

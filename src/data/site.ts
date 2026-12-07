@@ -57,7 +57,7 @@ export interface PriceRow {
 export interface SessionStep {
   title: string;
   /** Secondary detail shown after the title, e.g. duration. */
-  meta: string;
+  meta?: string;
   text: string;
 }
 
@@ -135,7 +135,7 @@ export const overview = {
   ],
   amenitiesLabel: 'У зоні відпочинку є все необхідне:',
   amenities:
-    'Стіл на 6 персон, телевізор, мікрохвильовка, посуд, раковина, душ, туалет. На другому поверсі можна зручно перевдягнутись.',
+    'Стіл на 6 персон, телевізор, мікрохвильовка, посуд, душ, туалет, настільні ігри. На другому поверсі можна зручно перевдягнутись.',
   photo: {
     src: overviewLounge,
     alt: 'Зона відпочинку в будинку: дерев’яний стіл із лавами, обшиті деревом стіни та вікно',
@@ -164,7 +164,7 @@ export const overview = {
 
 export const sessions = {
   eyebrow: 'Класичне банне паріння з віниками та ароматами',
-  title: 'Паріння',
+  title: 'Паріння віниками',
   options: ['в 1 захід', 'в 2 заходи', 'в 3 заходи'],
   paragraphs: [
     'Майстер запарює дубові чи березові віники й починає з легких рухів, орієнтуючись на ваше самопочуття. При бажанні під час процедури використовуються аромаолії.',
@@ -172,13 +172,13 @@ export const sessions = {
   ],
   steps: [
     { title: 'Прогрів', meta: '(10 хвилин)', text: 'Готуємо тіло' },
-    { title: 'Паріння', meta: '(10 хвилин)', text: 'Активна робота з мʼязами і суглобами' },
+    { title: 'Паріння віниками', meta: '(10 хвилин)', text: 'Активна робота з мʼязами і суглобами' },
     {
       title: 'Контраст',
       meta: '(басейн / відро водоспад / душ)',
       text: 'Холод швидко звужує судини, активує і загартовує тіло',
     },
-    { title: 'Відпочинок', meta: '(15-20 хвилин)', text: 'Час на відновлення' },
+    { title: 'Відпочинок', text: 'Час на відновлення' },
   ] satisfies SessionStep[],
   gallery: [
     {
@@ -216,9 +216,9 @@ export const pricing = {
     headers: ['Додатково', 'Вартість'] as const,
     rows: [
       { service: 'Вартість 1 години', price: `${facts.hourlyRate} ₴` },
-      { service: 'Паріння в 1 захід', price: '600 ₴', featured: true },
-      { service: 'Паріння в 2 заходи', price: '800 ₴', featured: true },
-      { service: 'Паріння в 3 заходи', price: '1000 ₴', featured: true },
+      { service: 'Паріння віниками в 1 захід (1\u00A0особа)', price: '600 ₴', featured: true },
+      { service: 'Паріння віниками в 2 заходи (1\u00A0особа)', price: '800 ₴', featured: true },
+      { service: 'Паріння віниками в 3 заходи (1\u00A0особа)', price: '1000 ₴', featured: true },
       { service: 'Дубовий віник', price: '200 ₴' },
       { service: 'Банні шапочки', price: 'безкоштовно' },
       { service: 'Парковка', price: 'є' },
@@ -267,7 +267,7 @@ export const bookingForm = {
   background: { src: bookingLeaves, alt: '' } satisfies Photo,
   fields: {
     name: { label: 'Ваше імʼя', placeholder: 'Імʼя' },
-    phone: { label: 'Телефон', placeholder: '+380 __ ___ __ __' },
+    phone: { label: 'Телефон', prefix: '+380', placeholder: '__ ___ __ __' },
     date: { label: 'Дата', placeholder: 'дд.мм.рррр' },
     time: { label: 'Бажаний час', placeholder: '--:--' },
     guests: { label: 'Кількість гостей (не обовʼязково)', placeholder: '' },
@@ -277,7 +277,7 @@ export const bookingForm = {
     nameRequired: 'Вкажіть ваше імʼя',
     nameTooShort: 'Імʼя має містити щонайменше 2 літери',
     phoneRequired: 'Вкажіть номер телефону',
-    phoneInvalid: 'Вкажіть номер у форматі +380 XX XXX XX XX',
+    phoneInvalid: 'Вкажіть 9 цифр номера після +380, наприклад 67 123 45 67',
     dateRequired: 'Оберіть дату',
     dateInPast: 'Дата не може бути в минулому',
     timeRequired: 'Оберіть бажаний час',

@@ -23,6 +23,7 @@ const config = {
   successMessage: messages.success,
   errorMessage: messages.error,
   phone: business.phone,
+  phonePrefix: fields.phone.prefix,
 };
 export type BookingFormConfig = typeof config;
 ---
@@ -73,8 +74,9 @@ export type BookingFormConfig = typeof config;
           name="phone"
           label={fields.phone.label}
           placeholder={fields.phone.placeholder}
+          prefix={fields.phone.prefix}
           type="tel"
-          inputmode="tel"
+          inputmode="numeric"
           autocomplete="tel"
           maxlength={20}
           required
@@ -192,8 +194,52 @@ export type BookingFormConfig = typeof config;
     const setMinDate = () => input('date').setAttribute('min', localISODate());
     setMinDate();
 
-    const readValues = (): BookingValues =>
-      Object.fromEntries(FIELDS.map((name) => [name, input(name).value])) as BookingValues;
+    /* The phone field shows a fixed +380 prefix, so visitors type only the 9 national digits.
+       A full number that is pasted or autofilled (+380… or 0…) is kept as typed. */
+    const phonePrefix = config.phonePrefix;
+    const fullPhone = (value: string) => {
+      const trimmed = value.trim();
+      if (!trimmed) return '';
+      const digits = trimmed.replace(/\D/g, '');
+      return /^(380\d{9}|0\d{9})$/.test(digits) ? trimmed : `${phonePrefix}${trimmed}`;
+    };
+
+    /* Phone mask: digits only, shown as «67 123 45 67» (9 digits after the fixed +380).
+       A pasted or autofilled full number (+380… or 0…) is trimmed to those 9 digits.
+       The caret stays after the same digit it was after, so editing mid-number works. */
+    const formatNationalPhone = (digits: string) =>
+      [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)]
+        .filter(Boolean)
+        .join(' ');
+
+    input('phone').addEventListener('input', () => {
+      const el = input('phone');
+      const caret = el.selectionStart ?? el.value.length;
+      const digitsBeforeCaret = el.value.slice(0, caret).replace(/\D/g, '').length;
+
+      let digits = el.value.replace(/\D/g, '');
+      const national = digits.match(/^(?:380|0)(\d{9})$/)?.[1];
+      digits = (national ?? digits).slice(0, 9);
+
+      const formatted = formatNationalPhone(digits);
+      if (formatted === el.value) return;
+      el.value = formatted;
+
+      // Put the caret back after the same number of digits
+      let pos = 0;
+      for (let seen = 0; pos < formatted.length && seen < digitsBeforeCaret; pos++) {
+        if (/\d/.test(formatted[pos])) seen++;
+      }
+      if (national) pos = formatted.length;
+      el.setSelectionRange(pos, pos);
+    });
+
+    const readValues = (): BookingValues => {
+      const values = Object.fromEntries(
+        FIELDS.map((name) => [name, input(name).value]),
+      ) as BookingValues;
+      return { ...values, phone: fullPhone(values.phone) };
+    };
 
     const showFieldError = (name: BookingField, message?: string) => {
       const el = input(name);

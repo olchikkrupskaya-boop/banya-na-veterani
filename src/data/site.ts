@@ -81,6 +81,7 @@ export const business = {
   name: 'Банька на Ветерані',
   logoText: 'банька',
   /** Used in contacts and footer (one source, so they never disagree). */
+  city: 'м. Чорноморськ',
   organization: 'СОГ “Ветеран”',
   streetAddress: 'масив 1, лінія 6, ділянка 9',
   phone: {
@@ -243,6 +244,8 @@ export const contacts = {
   },
   address: {
     label: 'Адреса',
+    /** Shown on its own first line in contacts */
+    city: business.city,
     display: `${business.organization}, ${business.streetAddress}`,
   },
   phoneLabel: 'Телефон',

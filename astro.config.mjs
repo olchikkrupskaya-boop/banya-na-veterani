@@ -1,10 +1,14 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
   // Production domain: used for the canonical URL, og:url and the absolute og:image.
   site: 'https://banya-veteran.com.ua',
+
+  // Generates sitemap-index.xml (linked from public/robots.txt) using `site` above.
+  integrations: [sitemap()],
 
   // Astro's built-in Fonts API downloads and self-hosts the files at build time
   // (no runtime request to Google), and generates metric-matched fallbacks.

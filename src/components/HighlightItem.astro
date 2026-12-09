@@ -1,14 +1,14 @@
 ---
-import GiftIcon from '../assets/icons/gift.svg';
 import WalletIcon from '../assets/icons/wallet.svg';
 import UsersIcon from '../assets/icons/users-group-rounded.svg';
 import FireIcon from '../assets/icons/fire.svg';
+import BonfireIcon from '../assets/icons/bonfire.svg';
 import type { Highlight } from '../data/site';
 
 /** Hero highlight: 32px white Solar duotone icon + one or two lines of text. Renders an <li>. */
 type Props = Highlight;
 
-const icons = { gift: GiftIcon, wallet: WalletIcon, users: UsersIcon, fire: FireIcon };
+const icons = { fire: FireIcon, wallet: WalletIcon, users: UsersIcon, bonfire: BonfireIcon };
 const { icon, lines } = Astro.props;
 const Icon = icons[icon];
 ---

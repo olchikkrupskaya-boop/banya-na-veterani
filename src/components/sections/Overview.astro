@@ -150,6 +150,7 @@ import { overview, sectionIds } from '../../data/site';
   /* ---- Desktop: photo bleeds to the left edge, benefits panel overlaps its corner ---- */
   @media (min-width: 1200px) {
     .overview {
+      --benefits-overlap: 3.1875rem; /* 51: how far the benefits panel is pulled up */
       position: relative;
       padding-inline: 0 var(--page-gutter);
     }
@@ -168,6 +169,9 @@ import { overview, sectionIds } from '../../data/site';
     .overview__content {
       max-width: 35.3125rem; /* 565 */
       padding-top: 5.625rem; /* 90 */
+      /* The benefits panel is pulled up 51px over the photo. When the text is taller than
+         the photo it would cover the text, so keep the overlap + 33px clear under it. */
+      padding-bottom: calc(var(--benefits-overlap) + 2.0625rem); /* 51 + 33 */
       gap: var(--space-3);
     }
 
@@ -191,7 +195,7 @@ import { overview, sectionIds } from '../../data/site';
       justify-content: center;
       gap: 6rem; /* 48 + divider + 48 */
       width: fit-content;
-      margin: -3.1875rem 0 0 auto; /* overlaps the photo by 51px */
+      margin: calc(-1 * var(--benefits-overlap)) 0 0 auto; /* overlaps the photo by 51px */
       padding: var(--space-6) var(--space-10);
     }
 

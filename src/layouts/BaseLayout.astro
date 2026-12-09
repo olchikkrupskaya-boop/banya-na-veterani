@@ -38,8 +38,6 @@ const ogImage = site ? new URL(og.src, site).href : og.src;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <!-- Site closed to search engines for now (see public/robots.txt); remove to open it -->
-    <meta name="robots" content="noindex, nofollow" />
     {canonical && <link rel="canonical" href={canonical} />}
     <!-- Favicon: .ico for older browsers, SVG for modern ones, PNG for iOS home screens -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

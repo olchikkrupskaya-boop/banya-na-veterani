@@ -1,7 +1,4 @@
-# The site is closed to search engines for now.
-# To open it, replace the two lines below with:
-#   User-agent: *
-#   Allow: /
-# and remove the noindex meta tag in src/layouts/BaseLayout.astro.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://banya-veteran.com.ua/sitemap-index.xml

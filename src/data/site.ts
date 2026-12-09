@@ -110,7 +110,7 @@ export const ctaLabels = {
 export const hero = {
   eyebrow: 'Місце, де вміють парити по-справжньому',
   title: 'Банька на Ветерані',
-  subtitle: 'Запрошуємо відпочити, підбадьоритись та оздоровитись',
+  subtitle: 'Запрошуємо відпочити, підбадьоритись та оздоровитись у\u00A0Чорноморську',
   /** Background photo sits behind the text card, so it is decorative. */
   background: { src: heroSauna, alt: '' } satisfies Photo,
   /** Decorative birch broom overlapping into the next section (desktop only). */
@@ -127,7 +127,8 @@ export const hero = {
 
 export const overview = {
   eyebrow: 'Тепло по-сімейному',
-  title: 'Баня на дровах',
+  /** The city is in the heading for local search («баня Чорноморськ»). */
+  title: 'Баня на дровах у\u00A0Чорноморську',
   features: [`${facts.hourlyRate} ₴/год`, 'від 3 годин', `до ${facts.maxGuests} людей`],
   /** Lines as broken in the design. */
   description: [
@@ -259,6 +260,8 @@ export const contacts = {
     alt: 'Карта з розташуванням бані. Відкрити адресу в Google Картах',
     /** Google Maps place link (owner-provided). To embed a live map instead, see Contacts.astro. */
     href: 'https://maps.app.goo.gl/Jo59YTYnTFa1d8HPA',
+    /** Coordinates of the same place (from the link above), for structured data. */
+    geo: { latitude: 46.281276, longitude: 30.636175 },
   },
 };
 
@@ -310,8 +313,24 @@ export const footer = {
 export const seo = {
   /** <title> and og:title: business name + the hero eyebrow (Figma copy). */
   title: `${business.name} — ${hero.eyebrow.charAt(0).toLowerCase()}${hero.eyebrow.slice(1)}`,
-  /** Built from on-page phrases (hero subtitle, overview, highlights), ~150 characters. */
-  description: `${hero.subtitle}. ${overview.title}: ${overview.features.join(', ')}. ${contacts.address.display}.`,
+  /** Built from on-page phrases (hero subtitle, overview, highlights). The hero subtitle
+   *  already names the city, so this uses «Баня на дровах» rather than the overview title. */
+  description: `${hero.subtitle}. Баня на дровах: ${overview.features.join(', ')}. ${contacts.address.display}.`,
+  /** <meta name="keywords">. Google ignores it; Bing and some other engines may still read it. */
+  keywords: [
+    'баня Чорноморськ',
+    'баня на дровах',
+    'лазня Чорноморськ',
+    'сауна Чорноморськ',
+    'баня з басейном',
+    'паріння віниками',
+    'дубовий віник',
+    'баня з мангалом',
+    'BBQ-зона',
+    'Банька на Ветерані',
+    'СОГ Ветеран',
+    'баня Одеська область',
+  ],
   /** Social preview image (cropped to 1200×630 at build time). */
   shareImage: { src: heroSauna, alt: hero.title } satisfies Photo,
   locale: 'uk_UA',

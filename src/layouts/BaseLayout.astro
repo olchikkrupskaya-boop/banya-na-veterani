@@ -6,6 +6,8 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
+  /** Optional <meta name="keywords"> list */
+  keywords?: readonly string[];
   /** Open Graph site name */
   siteName: string;
   /** Social preview image; cropped to 1200×630 */
@@ -14,7 +16,7 @@ interface Props {
   locale: string;
 }
 
-const { title, description, siteName, shareImage, locale } = Astro.props;
+const { title, description, keywords, siteName, shareImage, locale } = Astro.props;
 
 // Absolute URLs need `site` in astro.config.mjs. Until the domain is known the canonical
 // and og:url tags are left out and og:image stays root-relative.
@@ -38,8 +40,7 @@ const ogImage = site ? new URL(og.src, site).href : og.src;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <!-- Site closed to search engines for now (see public/robots.txt); remove to open it -->
-    <meta name="robots" content="noindex, nofollow" />
+    {keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
     {canonical && <link rel="canonical" href={canonical} />}
     <!-- Favicon: .ico for older browsers, SVG for modern ones, PNG for iOS home screens -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

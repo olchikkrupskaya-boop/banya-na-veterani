@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
 import Hero from '../components/sections/Hero.astro';
@@ -8,20 +9,46 @@ import Pricing from '../components/sections/Pricing.astro';
 import Contacts from '../components/sections/Contacts.astro';
 import Booking from '../components/sections/Booking.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
-import { business, contacts, seo } from '../data/site';
+import { business, contacts, pricing, seo } from '../data/site';
+import { facts } from '../data/rules';
 
-/* LocalBusiness structured data: only facts shown on the page (name, address, phone,
-   hours, map link). Hours are daily (confirmed by the owner). */
+/* Structured data: only facts shown on the page (name, address, phone, hours, map, prices,
+   photo). Hours are daily (confirmed by the owner). Schema.org has no sauna type;
+   HealthAndBeautyBusiness is the closest LocalBusiness subtype. */
+const priceOf = (price: string) => Number(price.replace(/\D/g, ''));
+const shareImageUrl = Astro.site
+  ? new URL((
+      await getImage({
+        src: seo.shareImage.src,
+        // Same options as og:image in BaseLayout, so both point to one file
+        width: 1200,
+        height: 630,
+        fit: 'cover',
+        format: 'jpg',
+        quality: 80,
+      })
+    ).src, Astro.site).href
+  : undefined;
+
 const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
+  '@type': 'HealthAndBeautyBusiness',
   name: business.name,
+  description: seo.description,
+  ...(shareImageUrl ? { image: shareImageUrl } : {}),
   telephone: business.phone.tel,
+  priceRange: `${facts.hourlyRate} ₴/год`,
+  currenciesAccepted: 'UAH',
   address: {
     '@type': 'PostalAddress',
     streetAddress: contacts.address.display,
     addressLocality: 'Чорноморськ',
     addressCountry: 'UA',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: contacts.map.geo.latitude,
+    longitude: contacts.map.geo.longitude,
   },
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
@@ -38,6 +65,17 @@ const structuredData = {
     closes: contacts.hours.closes,
   },
   hasMap: contacts.map.href,
+  sameAs: [contacts.map.href],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: pricing.table.caption,
+    itemListElement: pricing.table.rows.map((row) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: row.service.replace(/\u00A0/g, ' ') },
+      price: priceOf(row.price),
+      priceCurrency: 'UAH',
+    })),
+  },
   ...(Astro.site ? { url: Astro.site.href } : {}),
 };
 ---
@@ -45,6 +83,7 @@ const structuredData = {
 <BaseLayout
   title={seo.title}
   description={seo.description}
+  keywords={seo.keywords}
   siteName={business.name}
   shareImage={seo.shareImage}
   locale={seo.locale}

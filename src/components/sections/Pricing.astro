@@ -4,10 +4,15 @@ import SectionHeading from '../ui/SectionHeading.astro';
 import InfoCard from '../ui/InfoCard.astro';
 import Button from '../ui/Button.astro';
 import PriceTable from '../PriceTable.astro';
-import ClockIcon from '../../assets/icons/clock-circle.svg';
+import ClockIcon from '../../assets/icons/clock-circle-green.svg';
 import { ctaLabels, leadTimeNote, pricing, sectionIds } from '../../data/site';
 
-const { summary, offer, table } = pricing;
+const { summary, offer, table, note } = pricing;
+
+// Figma breaks the note before the bracket: «Запис за 3 години / (час на прогрів печі)»
+const bracket = leadTimeNote.indexOf(' (');
+const [noteMain, noteAside] =
+  bracket > 0 ? [leadTimeNote.slice(0, bracket), leadTimeNote.slice(bracket + 1)] : [leadTimeNote, ''];
 ---
 
 <section class="pricing" id={sectionIds.prices} aria-labelledby="pricing-title">
@@ -34,21 +39,23 @@ const { summary, offer, table } = pricing;
           <Button href={`#${sectionIds.booking}`} data-book fixed>{ctaLabels.book}</Button>
           <p class="pricing__note">
             <ClockIcon class="pricing__note-icon" aria-hidden="true" />
-            <span>{leadTimeNote}</span>
+            <span>
+              {noteMain}{noteAside && <> <span class="pricing__note-aside">{noteAside}</span></>}
+            </span>
           </p>
         </div>
       </InfoCard>
 
       <InfoCard class="pricing__offer">
-        <p>{offer.conditionPrefix}<strong>{offer.conditionEmphasis}</strong></p>
-        <p class="pricing__offer-title">
-          {offer.title}<span class="pricing__accent">{offer.titleAccent}</span>
-        </p>
+        <p class="pricing__offer-text">{offer}</p>
       </InfoCard>
     </div>
 
     <div class="pricing__table">
       <PriceTable caption={table.caption} headers={table.headers} rows={table.rows} />
+      <ul class="pricing__note-list">
+        <li>{note.map((part) => (part.strong ? <strong>{part.text}</strong> : part.text))}</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -117,33 +124,31 @@ const { summary, offer, table } = pricing;
     flex: none;
   }
 
-  /* The SVG file hard-codes white fills (shared with Booking); recolour it here only */
-  .pricing__note-icon :global(path) {
-    fill: var(--color-accent);
+  /* The bracketed part never splits; it moves to its own line when the line is full */
+  .pricing__note-aside {
+    white-space: nowrap;
   }
 
-  .pricing__offer {
-    gap: var(--space-3);
-  }
-
-  .pricing__offer strong {
-    font-weight: var(--font-weight-bold);
-  }
-
-  .pricing__offer-title {
-    font-size: var(--text-h4);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-h4);
-  }
-
-  /* Own line, as in both frames. Darker green so the large text reaches ≥ 3:1 (Figma: green) */
-  .pricing__accent {
-    display: block;
-    color: var(--color-green-strong);
+  /* Handwritten line (Figma h5: Bad Script 24 / 1.2) */
+  .pricing__offer-text {
+    font-family: var(--font-display);
+    font-size: var(--text-h5);
+    line-height: 1.2;
   }
 
   .pricing__table {
     overflow-x: auto;
+  }
+
+  /* Bulleted note under the table (Figma: disc marker, 16 / 1.4, bold phrases) */
+  .pricing__note-list {
+    margin-top: var(--space-6);
+    padding-inline-start: 1.5em;
+    list-style: disc;
+  }
+
+  .pricing__note-list strong {
+    font-weight: var(--font-weight-bold);
   }
 
   /* ---- Tablet ---- */

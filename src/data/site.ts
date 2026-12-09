@@ -33,7 +33,7 @@ export interface NavItem {
   href: `#${string}`;
 }
 
-export type HighlightIcon = 'gift' | 'wallet' | 'users' | 'fire';
+export type HighlightIcon = 'fire' | 'wallet' | 'users' | 'bonfire';
 
 export interface Highlight {
   icon: HighlightIcon;
@@ -116,10 +116,10 @@ export const hero = {
   /** Decorative birch broom overlapping into the next section (desktop only). */
   decoration: { src: birchBroom, alt: '' } satisfies Photo,
   highlights: [
-    { icon: 'gift', lines: ['10 хвилин розпарки', 'в подарунок'] },
+    { icon: 'fire', lines: ['Парильня на\u00A0дровах'] },
     { icon: 'wallet', lines: [`${facts.hourlyRate} грн/год`] },
     { icon: 'users', lines: [`до ${facts.maxGuests} гостей`] },
-    { icon: 'fire', lines: ['Парильня', 'на дровах'] },
+    { icon: 'bonfire', lines: ['BBQ-зона'] },
   ] satisfies Highlight[],
 };
 
@@ -168,7 +168,7 @@ export const sessions = {
   title: 'Паріння віниками',
   options: ['в 1 захід', 'в 2 заходи', 'в 3 заходи'],
   paragraphs: [
-    'Майстер запарює дубові чи березові віники й починає з легких рухів, орієнтуючись на ваше самопочуття. При бажанні під час процедури використовуються аромаолії.',
+    'Майстер запарює дубові віники й починає з легких рухів, орієнтуючись на ваше самопочуття. При бажанні під час процедури використовуються аромаолії.',
     'Тіло поступово прогрівається, дихання сповільнюється, м\'язи розслабляються.',
   ],
   steps: [
@@ -194,7 +194,9 @@ export const sessions = {
 /* ---------- 04 · Pricing & booking terms ---------- */
 
 /** Shown in the price summary card and above the booking form. */
-export const leadTimeNote = 'Запис за 3-4 години (час на прогрів печі)';
+/* Non-breaking spaces keep «за 3 години» and the bracketed part whole, so the line breaks before «(» */
+export const leadTimeNote =
+  'Запис не менше ніж за\u00A03\u00A0години (час\u00A0на\u00A0прогрів\u00A0печі)';
 
 export const pricing = {
   eyebrow: 'Вартість без сюрпризів',
@@ -205,27 +207,29 @@ export const pricing = {
     total: `${facts.hourlyRate * facts.minHours} ₴`,
     capacity: `Будиночок вміщує до ${facts.maxGuests} гостей`,
   },
-  offer: {
-    conditionPrefix: 'При замовленні ',
-    conditionEmphasis: '4-ої години',
-    title: '10 хв розпарки ',
-    titleAccent: 'в подарунок',
-  },
+  /** Second card under the summary: one handwritten line */
+  offer: 'Приходьте з легким серцем, решту ми вже підготували!',
   table: {
     /** Screen-reader caption (not visible in the design) */
     caption: 'Додаткові послуги та їх вартість',
     headers: ['Додатково', 'Вартість'] as const,
     rows: [
       { service: 'Вартість 1 години', price: `${facts.hourlyRate} ₴` },
+      { service: 'Дубовий віник', price: '200 ₴' },
       { service: 'Паріння віниками в 1 захід (1\u00A0особа)', price: '600 ₴', featured: true },
       { service: 'Паріння віниками в 2 заходи (1\u00A0особа)', price: '800 ₴', featured: true },
       { service: 'Паріння віниками в 3 заходи (1\u00A0особа)', price: '1000 ₴', featured: true },
-      { service: 'Дубовий віник', price: '200 ₴' },
-      { service: 'Банні шапочки', price: 'безкоштовно' },
-      { service: 'Парковка', price: 'є' },
-      { service: 'Чай в асортименті', price: 'безкоштовно' },
+      { service: 'Мангал', price: '200 ₴' },
     ] satisfies PriceRow[],
   },
+  /** Bulleted note under the table; `strong` parts are bold */
+  note: [
+    { text: 'Для кожного гостя є ' },
+    { text: 'банна шапочка', strong: true },
+    { text: ', а після парилки на вас чекає ' },
+    { text: 'ароматний чай', strong: true },
+    { text: '. Просто відпочивайте, а ми подбаємо про затишок.' },
+  ],
   /** Decorative bucket illustration beside the cards (tablet and desktop). */
   decoration: { src: pricingBucket, alt: '' } satisfies Photo,
 };

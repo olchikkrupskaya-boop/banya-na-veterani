@@ -109,8 +109,14 @@ export const ctaLabels = {
 
 export const hero = {
   eyebrow: 'Місце, де вміють парити по-справжньому',
-  title: 'Банька на Ветерані',
-  subtitle: 'Запрошуємо відпочити, підбадьоритись та оздоровитись у\u00A0Чорноморську',
+  /** One <h1> in two lines (Figma: 64px, then 48px). The lines are separate spans, so the
+   *  heading reads «Баня на дровах у Чорноморську» to search engines and screen readers. */
+  title: { main: 'Баня на дровах', sub: 'у Чорноморську' },
+  /** The city is already in the H1, so the subtitle (as in Figma) leaves it out. */
+  subtitle: 'Запрошуємо відпочити, підбадьоритись та оздоровитись',
+  /** The subtitle as it read before the H1 named the city; kept for the meta description
+   *  and /llms.txt, where the sentence stands on its own. */
+  subtitleWithCity: 'Запрошуємо відпочити, підбадьоритись та оздоровитись у\u00A0Чорноморську',
   /** Background photo sits behind the text card, so it is decorative. */
   background: { src: heroSauna, alt: '' } satisfies Photo,
   /** Decorative birch broom overlapping into the next section (desktop only). */
@@ -127,8 +133,8 @@ export const hero = {
 
 export const overview = {
   eyebrow: 'Тепло по-сімейному',
-  /** The city is in the heading for local search («баня Чорноморськ»). */
-  title: 'Баня на дровах у\u00A0Чорноморську',
+  /** Figma copy. The city stays out: it is already in the hero H1. */
+  title: 'Баня на дровах',
   features: [`${facts.hourlyRate} ₴/год`, 'від 3 годин', `до ${facts.maxGuests} людей`],
   /** Lines as broken in the design. */
   description: [
@@ -311,11 +317,10 @@ export const footer = {
 /* ---------- SEO ---------- */
 
 export const seo = {
-  /** <title> and og:title: business name + the hero eyebrow (Figma copy). */
-  title: `${business.name} — ${hero.eyebrow.charAt(0).toLowerCase()}${hero.eyebrow.slice(1)}`,
-  /** Built from on-page phrases (hero subtitle, overview, highlights). The hero subtitle
-   *  already names the city, so this uses «Баня на дровах» rather than the overview title. */
-  description: `${hero.subtitle}. Баня на дровах: ${overview.features.join(', ')}. ${contacts.address.display}.`,
+  /** <title> and og:title: the H1 (search phrase + city), business name, hourly rate. */
+  title: `${hero.title.main} ${hero.title.sub} — ${business.name} | ${facts.hourlyRate} ₴/год`,
+  /** Built from on-page phrases (hero subtitle with the city, overview, highlights). */
+  description: `${hero.subtitleWithCity}. Баня на дровах: ${overview.features.join(', ')}. ${contacts.address.display}.`,
   /** <meta name="keywords">. Google ignores it; Bing and some other engines may still read it. */
   keywords: [
     'баня Чорноморськ',
@@ -332,6 +337,6 @@ export const seo = {
     'баня Одеська область',
   ],
   /** Social preview image (cropped to 1200×630 at build time). */
-  shareImage: { src: heroSauna, alt: hero.title } satisfies Photo,
+  shareImage: { src: heroSauna, alt: business.name } satisfies Photo,
   locale: 'uk_UA',
 } as const;

@@ -24,7 +24,7 @@ export const GET: APIRoute = ({ site }) => {
   const lines = [
     `# ${business.name}`,
     '',
-    `> ${plain(hero.subtitle)}. Баня на дровах у заміському будинку: ${facts.hourlyRate} грн/год, від ${facts.minHours} годин, до ${facts.maxGuests} гостей. Паріння дубовими віниками, холодний басейн, BBQ-зона.`,
+    `> ${plain(hero.subtitleWithCity)}. Баня на дровах у заміському будинку: ${facts.hourlyRate} грн/год, від ${facts.minHours} годин, до ${facts.maxGuests} гостей. Паріння дубовими віниками, холодний басейн, BBQ-зона.`,
     '',
     '## Основне',
     '',

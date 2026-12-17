@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://banya-veteran.com.ua/sitemap-index.xml
+Sitemap: https://banya-na-veterani.com.ua/sitemap-index.xml

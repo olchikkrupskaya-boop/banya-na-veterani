@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   // Production domain: used for the canonical URL, og:url and the absolute og:image.
-  site: 'https://banya-veteran.com.ua',
+  site: 'https://banya-na-veterani.com.ua',
 
   // Generates sitemap-index.xml (linked from public/robots.txt) using `site` above.
   integrations: [sitemap()],

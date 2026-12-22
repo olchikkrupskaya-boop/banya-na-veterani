@@ -42,8 +42,11 @@ const ogImage = site ? new URL(og.src, site).href : og.src;
     <meta name="description" content={description} />
     {keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
     {canonical && <link rel="canonical" href={canonical} />}
-    <!-- Favicon: .ico for older browsers, SVG for modern ones, PNG for iOS home screens -->
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <!-- Favicon: .ico for older browsers, PNGs in multiples of 48px for Google Search,
+         SVG for modern browsers, PNG for iOS home screens -->
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />

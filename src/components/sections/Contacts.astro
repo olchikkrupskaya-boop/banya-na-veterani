@@ -1,7 +1,5 @@
 ---
-import { Image } from 'astro:assets';
 import SectionHeading from '../ui/SectionHeading.astro';
-import PinIcon from '../../assets/icons/map-pin.svg';
 import { business, contacts, sectionIds } from '../../data/site';
 ---
 
@@ -28,27 +26,17 @@ import { business, contacts, sectionIds } from '../../data/site';
       </address>
     </div>
 
-    {/* The image is drawn at ~140% of the frame width (crop), hence the sizes values.
-        Static map image linking to Google Maps. To embed a live map later, replace this
-        <a> with an <iframe> of the same size (the .contacts__map wrapper keeps the ratio). */}
-    <a
-      class="contacts__map"
-      href={contacts.map.href}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <Image
-        class="contacts__map-image"
-        src={contacts.map.image}
-        alt={contacts.map.alt}
-        widths={[560, 900, 1300, 1600]}
-        sizes="(min-width: 1200px) 908px, (min-width: 768px) 80vw, 140vw"
+    {/* Live Google Maps embed of the business profile. Lazy, so it loads only when scrolled near. */}
+    <div class="contacts__map">
+      <iframe
+        class="contacts__map-frame"
+        src={contacts.map.embedSrc}
+        title={contacts.map.title}
         loading="lazy"
-        decoding="async"
-      />
-      <PinIcon class="contacts__pin" aria-hidden="true" />
-      <span class="visually-hidden"> (відкриється в новій вкладці)</span>
-    </a>
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
+    </div>
   </div>
 </section>
 
@@ -119,38 +107,20 @@ import { business, contacts, sectionIds } from '../../data/site';
     text-decoration: underline;
   }
 
-  /* Map: Figma crops the map image (139.68% wide, shifted left 18.28%) inside a 650×426 frame */
+  /* Map frame: 650×426 as in Figma */
   .contacts__map {
-    position: relative;
-    display: block;
     overflow: hidden;
     aspect-ratio: 650 / 426;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-map);
+    background-color: var(--color-bg-muted);
   }
 
-  .contacts__map-image {
-    position: absolute;
-    top: -0.11%;
-    left: -18.28%;
-    width: 139.68%;
-    max-width: none;
-    height: auto;
-    transition: transform var(--duration-base) var(--ease-standard);
-  }
-
-  .contacts__map:hover .contacts__map-image {
-    transform: scale(1.02);
-  }
-
-  /* Pin position and size are proportional to the map frame, as in Figma */
-  .contacts__pin {
-    position: absolute;
-    top: 63.05%;
-    left: 30.37%;
-    width: 10.37%;
-    height: auto;
-    pointer-events: none;
+  .contacts__map-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
   }
 
   /* ---- Tablet ---- */

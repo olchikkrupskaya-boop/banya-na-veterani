@@ -24,7 +24,10 @@ import { business, ctaLabels, hero, sectionIds } from '../../data/site';
       <div class="hero__top">
         <p class="hero__eyebrow">{hero.eyebrow}</p>
         <div class="hero__heading">
-          <h1 class="hero__title" id="hero-title">{hero.title}</h1>
+          <h1 class="hero__title" id="hero-title">
+            <span class="hero__title-main">{hero.title.main}</span>{' '}
+            <span class="hero__title-sub">{hero.title.sub}</span>
+          </h1>
           <p class="hero__subtitle">{hero.subtitle}</p>
         </div>
       </div>
@@ -148,6 +151,20 @@ import { business, ctaLabels, hero, sectionIds } from '../../data/site';
     text-wrap: balance;
   }
 
+  /* Two lines of one heading, same font and colour; Figma gap 4px between them.
+     The {' '} between the spans must stay: build-time HTML compression drops the line
+     break, and without a space the heading text would read «дроваху». */
+  .hero__title-main,
+  .hero__title-sub {
+    display: block;
+  }
+
+  .hero__title-sub {
+    margin-top: var(--space-1);
+    /* Figma 48px next to the 64px first line (0.75 of h1 at every width) */
+    font-size: 0.75em;
+  }
+
   .hero__subtitle {
     font-size: var(--text-body);
     line-height: var(--leading-body);
@@ -236,6 +253,12 @@ import { business, ctaLabels, hero, sectionIds } from '../../data/site';
     .hero__card {
       gap: var(--space-6);
       padding: var(--space-6) var(--space-4);
+    }
+
+    /* «БАНЯ НА ДРОВАХ» stays on one line down to 320px: the size follows the card's inner
+       width (≈ 30px @360, 36px @414) and never exceeds the h1 token */
+    .hero__title {
+      font-size: clamp(1.75rem, 9.6vw - 0.25rem, var(--text-h1));
     }
 
     .hero__actions {

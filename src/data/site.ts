@@ -16,7 +16,6 @@ import benefitBbq from '../assets/images/benefit-bbq.png';
 import galleryMassage from '../assets/images/gallery-massage.png';
 import galleryPool from '../assets/images/gallery-pool.png';
 import pricingBucket from '../assets/images/pricing-bucket.png';
-import contactsMap from '../assets/images/contacts-map.png';
 import bookingLeaves from '../assets/images/booking-leaves.png';
 
 /* ---------- Types ---------- */
@@ -261,11 +260,13 @@ export const contacts = {
   },
   phoneLabel: 'Телефон',
   map: {
-    image: contactsMap,
-    /** The image is a link; alt text describes where it goes. */
-    alt: 'Карта з розташуванням бані. Відкрити адресу в Google Картах',
-    /** Google Maps place link (owner-provided). To embed a live map instead, see Contacts.astro. */
-    href: 'https://maps.app.goo.gl/Jo59YTYnTFa1d8HPA',
+    /** Google Maps embed of the business profile (Share → Embed a map), language set to Ukrainian. */
+    embedSrc:
+      'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d13616.230391896943!2d30.645761578973996!3d46.28083524933513!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40c7c98ae4503231%3A0xa05e79777cce97e9!2z0JHQsNC90YzQutCwIMKr0J3QsCDQstC10YLQtdGA0LDQvdGWwrs!5e0!3m2!1suk!2sua!4v1797934479686!5m2!1suk!2sua',
+    /** Accessible name of the map iframe. */
+    title: 'Банька «На Ветерані» на Google Картах',
+    /** Google Business Profile link (owner-provided); also used in structured data. */
+    href: 'https://share.google/ORzwzdH9nYL820Ljo',
     /** Coordinates of the same place (from the link above), for structured data. */
     geo: { latitude: 46.281276, longitude: 30.636175 },
   },
